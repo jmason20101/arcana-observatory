@@ -1,0 +1,2658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="nocturne">
+  <title>Arcana Observatory — Tarot Symbolism &amp; Memory Studio</title>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* Page and surfaces: Prussian midnight steps */
+      --background: #0a101d;
+      --surface-container-low: #0e1626;
+      --surface-container: #111b2e;
+      --surface-container-high: #17243c;
+
+      /* Text */
+      --on-surface: #f2ece1;
+      --on-surface-variant: #9ba8bf;
+
+      /* Borders */
+      --outline: #384d73;
+      --outline-variant: #21304d;
+
+      /* Accents */
+      --primary: #dfaa5b;
+      --on-primary: #0a101d;
+      --primary-container: #2b261c;
+      --on-primary-container: #f5dcb0;
+      --secondary: #687a99;
+      --tertiary: #7cc4e8;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      /* Semantic */
+      --positive: #52d19c;
+      --on-positive: #071b13;
+      --warning: #e07a5f;
+      --on-warning: #1f0c07;
+      --focus: #dfaa5b;
+
+      /* Data series */
+      --data-1: #dfaa5b;
+      --data-2: #7cc4e8;
+      --data-3: #52d19c;
+      --data-4: #e07a5f;
+      --data-context: #4a5d80;
+
+      /* Fonts */
+      --font-headline: 'EB Garamond', serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'JetBrains Mono', monospace;
+
+      /* Type scale (Dashboard / Tool) */
+      --display-size: clamp(1.85rem, 1.45rem + 1.4vw, 2.5rem);
+      --headline-size: clamp(1.35rem, 1.15rem + 0.6vw, 1.75rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.25rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 9999px;
+
+      /* Effects */
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-highlight: inset 0 1px 0 rgba(242, 236, 225, 0.05);
+      --brass-glow: radial-gradient(circle at 88% 12%, rgba(223, 170, 91, 0.09), transparent 45%);
+      --heading-tracking: -0.015em;
+      --label-tracking: 0.06em;
+      --sky-tint: color-mix(in srgb, var(--tertiary) 12%, transparent);
+      --brass-tint: color-mix(in srgb, var(--primary) 14%, transparent);
+      --positive-tint: color-mix(in srgb, var(--positive) 14%, transparent);
+      --warning-tint: color-mix(in srgb, var(--warning) 16%, transparent);
+      --error-tint: color-mix(in srgb, var(--error) 15%, transparent);
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-shell {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .page-shell * { min-width: 0; }
+
+    /* Hero Header */
+    .hero-header {
+      background-color: var(--surface-container-low);
+      background-image: var(--brass-glow);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-md);
+    }
+
+    .title {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: var(--display-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.08;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .title em {
+      color: var(--primary);
+      font-style: italic;
+      font-weight: 400;
+    }
+
+    .deck-brass {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--primary);
+      margin: var(--space-xs) 0 0 0;
+    }
+
+    .hero-lede {
+      color: var(--on-surface-variant);
+      max-width: 68ch;
+      margin: var(--space-sm) 0 0 0;
+    }
+
+    .coord-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--tertiary);
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .kpi-tile {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .kpi-value {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: clamp(1.5rem, 1.3rem + 0.8vw, 2rem);
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+      line-height: 1.1;
+    }
+
+    .kpi-note {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    /* Navigation Tabs */
+    .nav-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-md);
+    }
+
+    .nav-btn {
+      min-height: 46px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline-strong);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .nav-btn:hover {
+      background: var(--surface-container-high);
+      border-color: var(--primary);
+    }
+    .nav-btn.active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* Buttons */
+    .btn {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      border: var(--hairline-strong);
+      background: transparent;
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--surface-container-high);
+    }
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--on-primary-container);
+    }
+    .btn-positive {
+      background: var(--positive-tint);
+      color: var(--positive);
+      border-color: color-mix(in srgb, var(--positive) 45%, transparent);
+    }
+    .btn-positive:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--positive) 25%, transparent);
+    }
+    .btn-warning {
+      background: var(--warning-tint);
+      color: var(--warning);
+      border-color: color-mix(in srgb, var(--warning) 45%, transparent);
+    }
+    .btn-warning:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--warning) 25%, transparent);
+    }
+    .btn-error {
+      background: var(--error-tint);
+      color: var(--error);
+      border-color: color-mix(in srgb, var(--error) 45%, transparent);
+    }
+    .btn-error:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--error) 25%, transparent);
+    }
+    .btn-sm {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+    }
+
+    /* Panels */
+    .panel {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .panel-low {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .observation-well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+
+    .section-heading {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: var(--headline-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.15;
+      margin: 0 0 var(--space-xs) 0;
+      color: var(--on-surface);
+    }
+    .subhead {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: var(--subhead-size);
+      margin: 0 0 var(--space-xs) 0;
+      color: var(--on-surface);
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      border-radius: var(--rounded);
+      padding: 2px var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+    .badge-sky {
+      background: var(--sky-tint);
+      color: var(--tertiary);
+      border: 1px solid color-mix(in srgb, var(--tertiary) 35%, transparent);
+    }
+    .badge-brass {
+      background: var(--brass-tint);
+      color: var(--primary);
+      border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
+    }
+    .badge-positive {
+      background: var(--positive-tint);
+      color: var(--positive);
+      border: 1px solid color-mix(in srgb, var(--positive) 35%, transparent);
+    }
+    .badge-warning {
+      background: var(--warning-tint);
+      color: var(--warning);
+      border: 1px solid color-mix(in srgb, var(--warning) 40%, transparent);
+    }
+    .badge-needs {
+      background: var(--error-tint);
+      color: var(--error);
+      border: 1px solid color-mix(in srgb, var(--error) 40%, transparent);
+    }
+
+    /* Form Controls */
+    .field-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+    .input-box, .select-box, .textarea-box {
+      width: 100%;
+      min-height: 44px;
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      color: var(--on-surface);
+    }
+    .select-box {
+      padding-right: var(--space-xl);
+    }
+    .textarea-box {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    /* Layout Helpers */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(310px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .stack-md { display: grid; gap: var(--space-md); }
+    .stack-lg { display: grid; gap: var(--space-lg); }
+    .row-wrap { display: flex; flex-wrap: wrap; gap: var(--space-sm); align-items: center; }
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      align-items: end;
+    }
+
+    /* Tarot Card Display */
+    .tarot-card-item {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+      align-content: start;
+    }
+    .tarot-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-sm);
+    }
+    .tarot-glyph {
+      font-size: 1.75rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .tarot-card-title {
+      font-family: var(--font-headline);
+      font-size: 1.35rem;
+      font-weight: 500;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .tarot-detail-row {
+      display: grid;
+      gap: 2px;
+      font-size: 0.92rem;
+    }
+    .tarot-detail-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      color: var(--on-surface-variant);
+    }
+    .hook-box {
+      background: var(--primary-container);
+      border-left: 3px solid var(--primary);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-size: 0.9rem;
+      color: var(--on-primary-container);
+    }
+    .disagree-box {
+      background: var(--warning-tint);
+      border-left: 3px solid var(--warning);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-size: 0.875rem;
+      color: var(--on-surface);
+    }
+
+    /* Flashcard Stage */
+    .flashcard-stage {
+      min-height: 300px;
+      background: var(--surface-container-low);
+      border: var(--hairline-strong);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      display: grid;
+      place-items: center;
+      text-align: center;
+      gap: var(--space-md);
+      cursor: pointer;
+      transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out);
+    }
+    .flashcard-stage:hover {
+      background: var(--surface-container);
+      border-color: var(--primary);
+    }
+
+    /* Matching Game */
+    .match-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .match-tile {
+      min-height: 64px;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      text-align: left;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .match-tile.selected {
+      background: var(--primary-container);
+      border-color: var(--primary);
+    }
+    .match-tile.matched {
+      background: var(--positive-tint);
+      border-color: var(--positive);
+      opacity: 0.7;
+      cursor: default;
+    }
+    .match-tile.wrong {
+      background: var(--error-tint);
+      border-color: var(--error);
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: var(--hairline);
+      border-radius: var(--rounded);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+    th, td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--hairline);
+      vertical-align: top;
+    }
+    th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--tertiary);
+      background: var(--surface-container-low);
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      height: 10px;
+      width: 100%;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+
+    .hidden { display: none !important; }
+
+    /* Study Plan Checklist */
+    .day-row {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-md);
+      padding: var(--space-sm) 0;
+      border-bottom: var(--hairline);
+    }
+    .day-check {
+      width: 22px;
+      height: 22px;
+      margin-top: 2px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .status-inline {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--positive);
+    }
+
+    @media (max-width: 640px) {
+      .page-shell {
+        padding: var(--space-sm);
+        gap: var(--space-md);
+      }
+      .hero-header, .panel, .panel-low {
+        padding: var(--space-md);
+      }
+      .nav-btn {
+        flex: 1 1 calc(50% - var(--space-sm));
+        justify-content: center;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="hero-header">
+      <div class="hero-top">
+        <div>
+          <span class="coord-label">78-Card Symbolic Study Atlas</span>
+          <h1 class="title">Arcana <em>Observatory</em></h1>
+          <p class="deck-brass">Traditional Symbolism for Self-Reflection — Grounded Strictly in Notebook Sources</p>
+          <p class="hero-lede">
+            Learn the architecture of the 78-card Tarot deck, compare historical and psychological traditions, and train recall with spaced repetition, bidirectional flashcards, quizzes, and personal mnemonics. Meanings are presented as traditional symbolism for reflection, not prediction. Where sources omit a detail or disagree across traditions, it is marked <strong>needs source</strong>.
+          </p>
+        </div>
+        <div class="row-wrap">
+          <button type="button" class="btn btn-sm" id="export-notes-btn" onclick="exportStudyData()">Export Notes</button>
+          <button type="button" class="btn btn-sm btn-error" id="reset-progress-btn" onclick="handleResetProgress(this)">Reset Progress</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid" aria-label="Study progress summary">
+        <div class="kpi-tile">
+          <span class="coord-label">Cards Mastered</span>
+          <div class="kpi-value" id="kpi-mastered">0 / 78</div>
+          <div class="progress-track"><div class="progress-fill" id="kpi-mastered-bar" style="width: 0%;"></div></div>
+          <span class="kpi-note" id="kpi-learning-note">0 in progress · 78 unseen</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="coord-label">Study Streak</span>
+          <div class="kpi-value" id="kpi-streak">0 days</div>
+          <span class="kpi-note" id="kpi-streak-note">Complete any draw, quiz, or review today</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="coord-label">Weakest Group</span>
+          <div class="kpi-value" id="kpi-weakest">Major Arcana</div>
+          <span class="kpi-note" id="kpi-weakest-note">Lowest mastery or highest miss rate</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="coord-label">Quiz Accuracy</span>
+          <div class="kpi-value" id="kpi-accuracy">—</div>
+          <span class="kpi-note" id="kpi-quiz-note">No quiz answers logged yet</span>
+        </div>
+      </div>
+    </header>
+
+    <nav class="nav-bar" aria-label="Primary sections">
+      <button type="button" class="nav-btn active" data-tab="home" onclick="switchTab('home')">Home &amp; Plan</button>
+      <button type="button" class="nav-btn" data-tab="major" onclick="switchTab('major')">Major Arcana (22)</button>
+      <button type="button" class="nav-btn" data-tab="minor" onclick="switchTab('minor')">Minor Arcana (56)</button>
+      <button type="button" class="nav-btn" data-tab="patterns" onclick="switchTab('patterns')">Patterns</button>
+      <button type="button" class="nav-btn" data-tab="practice" onclick="switchTab('practice')">Memorize &amp; Quiz</button>
+    </nav>
+
+    <main>
+      <!-- TAB 1: HOME & PROGRESS -->
+      <section id="tab-home" class="stack-lg">
+        <div class="grid-2">
+          <!-- Card of the Day -->
+          <article class="panel stack-md">
+            <div class="row-wrap" style="justify-content: space-between;">
+              <div>
+                <span class="coord-label">Daily Reflective Draw</span>
+                <h2 class="section-heading">Card of the Day</h2>
+              </div>
+              <button type="button" class="btn btn-primary" onclick="drawCardOfDay(true)">Draw Card</button>
+            </div>
+            <div id="cotd-body" class="observation-well stack-md"></div>
+            <div class="field-group">
+              <label class="field-label" for="cotd-reflection-input">Personal Reflection Note (saved automatically)</label>
+              <textarea id="cotd-reflection-input" class="textarea-box" placeholder="Write what this symbol surfaces for your reflection today…" oninput="saveDailyReflection(this.value)"></textarea>
+              <span class="status-inline" id="cotd-saved-msg"></span>
+            </div>
+          </article>
+
+          <!-- Deck Architecture & Progress by Suit -->
+          <article class="panel stack-md">
+            <div>
+              <span class="coord-label">78-Card Architecture</span>
+              <h2 class="section-heading">How the Tarot Deck Is Organized</h2>
+            </div>
+            <p style="margin: 0; color: var(--on-surface-variant);">
+              A standard Tarot deck contains <strong>78 cards</strong> divided into two groups (from Latin <em>arcanus</em>, meaning secret or mystery): <strong>22 Major Arcana</strong> (trumps numbered 0–XXI representing universal archetypes and major life passages) and <strong>56 Minor Arcana</strong> (4 suits of 14 cards each—10 numbered pip cards Ace–10 plus 4 court cards—reflecting everyday situations).
+            </p>
+            <div class="stack-md" id="suit-progress-list"></div>
+            <div class="disagree-box">
+              <strong>Source Coverage &amp; Disagreements:</strong> Where the notebook sources omit a card's reversed meaning, symbols, or prose (such as several 3, 4, 7, 8 pips and 12 court cards), that field is marked <span class="badge badge-needs">needs source</span>. Traditions also disagree on <em>Strength vs. Justice</em> numbering (VIII/XI), <em>The Fool's</em> placement, <em>elemental suit swaps</em>, and <em>court card titles</em>.
+            </div>
+          </article>
+        </div>
+
+        <!-- Weakest Cards & 4-Week Study Plan -->
+        <div class="grid-2">
+          <article class="panel stack-md">
+            <div>
+              <span class="coord-label">Diagnostic Tracker</span>
+              <h2 class="section-heading">Weakest Cards &amp; Review Queue</h2>
+            </div>
+            <p style="margin: 0; color: var(--on-surface-variant);">
+              Cards missed in Spaced Repetition or Quizzes appear here first so you can target your practice.
+            </p>
+            <div id="weakest-cards-list" class="stack-md"></div>
+          </article>
+
+          <article class="panel stack-md">
+            <div class="row-wrap" style="justify-content: space-between;">
+              <div>
+                <span class="coord-label">Structured Pacing</span>
+                <h2 class="section-heading">4-Week Daily Study Plan</h2>
+              </div>
+              <span class="badge badge-brass" id="plan-progress-badge">0 / 28 days</span>
+            </div>
+            <div class="row-wrap">
+              <button type="button" class="btn btn-sm active-week-btn" data-week="1" onclick="selectStudyWeek(1)">Week 1</button>
+              <button type="button" class="btn btn-sm active-week-btn" data-week="2" onclick="selectStudyWeek(2)">Week 2</button>
+              <button type="button" class="btn btn-sm active-week-btn" data-week="3" onclick="selectStudyWeek(3)">Week 3</button>
+              <button type="button" class="btn btn-sm active-week-btn" data-week="4" onclick="selectStudyWeek(4)">Week 4</button>
+            </div>
+            <div id="study-plan-container" class="stack-md"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- TAB 2: MAJOR ARCANA -->
+      <section id="tab-major" class="stack-lg hidden">
+        <div class="panel stack-md">
+          <div>
+            <span class="coord-label">Cards 0 — XXI · The Fool's Journey</span>
+            <h2 class="section-heading">The 22 Major Arcana</h2>
+            <p style="margin: 0; color: var(--on-surface-variant);">
+              Originating as 15th-century Italian <em>trionfi</em> (triumph cards), the Major Arcana are read in Jungian and modern symbolic practice as archetypes of psychological development—not literal fortune-telling. Note the traditional numbering disagreement on <strong>VIII Strength</strong> and <strong>XI Justice</strong>.
+            </p>
+          </div>
+          <div class="filter-row">
+            <div class="field-group" style="flex: 1 1 240px;">
+              <label class="field-label" for="major-search">Search Major Arcana</label>
+              <input type="text" id="major-search" class="input-box" placeholder="Filter by title, symbol, or keyword…" oninput="renderMajorGrid()">
+            </div>
+            <div class="field-group" style="flex: 0 1 260px;">
+              <label class="field-label" for="major-stage-filter">Journey Stage</label>
+              <select id="major-stage-filter" class="select-box" onchange="renderMajorGrid()">
+                <option value="all">All 22 Cards (0–XXI)</option>
+                <option value="stage1">Stage 1: Ego &amp; Socialization (0–VII)</option>
+                <option value="stage2">Stage 2: Introspection &amp; Shadow (VIII–XIV)</option>
+                <option value="stage3">Stage 3: Transpersonal &amp; Self (XV–XXI)</option>
+                <option value="disagree">Cards with Source Disagreements</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div id="major-grid" class="card-grid"></div>
+      </section>
+
+      <!-- TAB 3: MINOR ARCANA -->
+      <section id="tab-minor" class="stack-lg hidden">
+        <div class="panel stack-md">
+          <div>
+            <span class="coord-label">56 Cards · 4 Suits × 14 Cards</span>
+            <h2 class="section-heading">The Minor Arcana &amp; Elemental Suits</h2>
+            <p style="margin: 0; color: var(--on-surface-variant);">
+              Unlike the 17th-century Tarot de Marseille (where numbered pip cards showed only suit emblems), the 1909 Rider-Waite-Smith deck illustrated every pip card as a scene. Below are the 4 suits, their Golden Dawn / RWS elements, and historical elemental disagreements.
+            </p>
+          </div>
+          <div id="suit-overview-grid" class="card-grid"></div>
+          <div class="filter-row">
+            <div class="field-group" style="flex: 0 1 220px;">
+              <label class="field-label" for="minor-suit-filter">Filter by Suit</label>
+              <select id="minor-suit-filter" class="select-box" onchange="renderMinorGrid()">
+                <option value="all">All Four Suits (56)</option>
+                <option value="Wands">Wands — Fire (14)</option>
+                <option value="Cups">Cups — Water (14)</option>
+                <option value="Swords">Swords — Air (14)</option>
+                <option value="Pentacles">Pentacles — Earth (14)</option>
+              </select>
+            </div>
+            <div class="field-group" style="flex: 0 1 220px;">
+              <label class="field-label" for="minor-rank-filter">Filter by Rank</label>
+              <select id="minor-rank-filter" class="select-box" onchange="renderMinorGrid()">
+                <option value="all">All Ranks (Ace–King)</option>
+                <option value="pips">Numbered Pips (Ace–10)</option>
+                <option value="court">Court Cards (Page–King)</option>
+                <option value="rich">Fully Documented in Sources</option>
+              </select>
+            </div>
+            <div class="field-group" style="flex: 1 1 220px;">
+              <label class="field-label" for="minor-search">Search Minor Arcana</label>
+              <input type="text" id="minor-search" class="input-box" placeholder="Search card, Sephirah, or keyword…" oninput="renderMinorGrid()">
+            </div>
+          </div>
+        </div>
+        <div id="minor-grid" class="card-grid"></div>
+      </section>
+
+      <!-- TAB 4: PATTERNS -->
+      <section id="tab-patterns" class="stack-lg hidden">
+        <div class="panel stack-md">
+          <div>
+            <span class="coord-label">Structure Before Memorization</span>
+            <h2 class="section-heading">Numerology Across Suits (Ace — Ten)</h2>
+            <p style="margin: 0; color: var(--on-surface-variant);">
+              In the notebook sources, Tarot numerology and Kabbalistic Sephiroth pair each number (1–10) with a consistent developmental arc across Wands, Cups, Swords, and Pentacles. Missing descriptions for specific numbers (e.g., 3, 4, 7, 8 general prose) are marked <strong>needs source</strong> alongside their exact Sephiroth keywords.
+            </p>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Number &amp; Sephirah</th>
+                  <th>Core Theme</th>
+                  <th>Wands (Fire)</th>
+                  <th>Cups (Water)</th>
+                  <th>Swords (Air)</th>
+                  <th>Pentacles (Earth)</th>
+                </tr>
+              </thead>
+              <tbody id="numerology-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <article class="panel stack-md">
+            <div>
+              <span class="coord-label">Les Honneurs · Face Cards</span>
+              <h2 class="section-heading">Court Card Ranks &amp; Naming Disagreements</h2>
+            </div>
+            <div id="court-patterns-body" class="stack-md"></div>
+          </article>
+
+          <article class="panel stack-md">
+            <div>
+              <span class="coord-label">Analytical Psychology Framework</span>
+              <h2 class="section-heading">The Fool's Journey in Three Stages</h2>
+            </div>
+            <div id="fools-journey-body" class="stack-md"></div>
+          </article>
+        </div>
+
+        <article class="panel stack-md">
+          <div>
+            <span class="coord-label">Cross-Tradition Audit</span>
+            <h2 class="section-heading">Where Notebook Sources Disagree</h2>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Topic</th>
+                  <th>Tradition A (RWS / Golden Dawn)</th>
+                  <th>Tradition B (Marseille / Lévi / Thoth / Others)</th>
+                </tr>
+              </thead>
+              <tbody id="disagreements-table-body"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <!-- TAB 5: MEMORIZE & QUIZ -->
+      <section id="tab-practice" class="stack-lg hidden">
+        <div class="panel stack-md">
+          <div class="row-wrap" style="justify-content: space-between;">
+            <div>
+              <span class="coord-label">Active Recall Studio</span>
+              <h2 class="section-heading">Memorize, Drill &amp; Test</h2>
+            </div>
+            <div class="row-wrap">
+              <button type="button" class="btn btn-primary" data-mode="flashcards" onclick="switchPracticeMode('flashcards')">Flashcards</button>
+              <button type="button" class="btn" data-mode="srs" onclick="switchPracticeMode('srs')">Spaced Repetition</button>
+              <button type="button" class="btn" data-mode="quiz" onclick="switchPracticeMode('quiz')">Quizzes</button>
+              <button type="button" class="btn" data-mode="match" onclick="switchPracticeMode('match')">Matching Game</button>
+            </div>
+          </div>
+
+          <div class="filter-row">
+            <div class="field-group" style="flex: 0 1 250px;">
+              <label class="field-label" for="practice-deck-filter">Deck / Suit Filter</label>
+              <select id="practice-deck-filter" class="select-box" onchange="onPracticeFilterChange()">
+                <option value="all">All 78 Cards</option>
+                <option value="major">Major Arcana (22)</option>
+                <option value="minor">Minor Arcana (56)</option>
+                <option value="Wands">Wands (14)</option>
+                <option value="Cups">Cups (14)</option>
+                <option value="Swords">Swords (14)</option>
+                <option value="Pentacles">Pentacles (14)</option>
+                <option value="documented">Source-Rich Cards Only</option>
+              </select>
+            </div>
+            <div class="field-group" id="flashcard-dir-wrap" style="flex: 0 1 250px;">
+              <label class="field-label" for="flashcard-direction">Flashcard Direction</label>
+              <select id="flashcard-direction" class="select-box" onchange="renderFlashcard()">
+                <option value="name-to-meaning">Card Name → Meaning &amp; Symbols</option>
+                <option value="meaning-to-name">Meaning &amp; Symbols → Card Name</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mode 1: Flashcards -->
+        <div id="mode-flashcards" class="panel stack-md">
+          <div class="row-wrap" style="justify-content: space-between;">
+            <span class="coord-label" id="fc-counter">Card 1 of 78</span>
+            <div class="row-wrap">
+              <button type="button" class="btn btn-sm" onclick="prevFlashcard()">Previous</button>
+              <button type="button" class="btn btn-sm" onclick="shuffleFlashcards()">Shuffle Deck</button>
+              <button type="button" class="btn btn-sm btn-primary" onclick="nextFlashcard()">Next Card</button>
+            </div>
+          </div>
+          <div id="flashcard-stage" class="flashcard-stage" tabindex="0" role="button" aria-label="Flip flashcard" onclick="flipFlashcard()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();flipFlashcard();}"></div>
+          <div class="row-wrap" style="justify-content: center;">
+            <button type="button" class="btn btn-positive" onclick="rateCurrentCard('mastered', false)">Mark Mastered</button>
+            <button type="button" class="btn btn-warning" onclick="rateCurrentCard('almost', false)">Almost</button>
+            <button type="button" class="btn btn-error" onclick="rateCurrentCard('learning', false)">Needs Review</button>
+          </div>
+        </div>
+
+        <!-- Mode 2: Spaced Repetition -->
+        <div id="mode-srs" class="panel stack-md hidden">
+          <div class="row-wrap" style="justify-content: space-between;">
+            <div>
+              <span class="coord-label">Priority Queue · Missed Cards Return Sooner</span>
+              <h3 class="subhead" id="srs-queue-status">Queue ready</h3>
+            </div>
+            <button type="button" class="btn btn-sm" onclick="flipSrsCard()">Reveal Answer</button>
+          </div>
+          <div id="srs-stage" class="flashcard-stage" tabindex="0" role="button" aria-label="Reveal spaced repetition card" onclick="flipSrsCard()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();flipSrsCard();}"></div>
+          <div class="row-wrap" style="justify-content: center;">
+            <button type="button" class="btn btn-positive" onclick="submitSrsRating('got')">Got it (Advance)</button>
+            <button type="button" class="btn btn-warning" onclick="submitSrsRating('almost')">Almost (Short Review)</button>
+            <button type="button" class="btn btn-error" onclick="submitSrsRating('missed')">Missed it (Repeat Soon)</button>
+          </div>
+        </div>
+
+        <!-- Mode 3: Quizzes -->
+        <div id="mode-quiz" class="panel stack-md hidden">
+          <div class="row-wrap" style="justify-content: space-between;">
+            <div class="row-wrap">
+              <button type="button" class="btn btn-primary" id="quiz-type-mc" onclick="setQuizType('mc')">Multiple Choice</button>
+              <button type="button" class="btn" id="quiz-type-type" onclick="setQuizType('type')">Type the Keywords</button>
+            </div>
+            <span class="badge badge-brass" id="quiz-session-score">Session: 0 / 0</span>
+          </div>
+          <div id="quiz-stage" class="observation-well stack-md"></div>
+        </div>
+
+        <!-- Mode 4: Matching Game -->
+        <div id="mode-match" class="panel stack-md hidden">
+          <div class="row-wrap" style="justify-content: space-between;">
+            <div>
+              <span class="coord-label">Pair 6 Cards with Their Source Keywords</span>
+              <h3 class="subhead" id="match-status">Select a card and its matching keyword tile.</h3>
+            </div>
+            <button type="button" class="btn btn-primary" onclick="startMatchRound()">New Round</button>
+          </div>
+          <div id="match-board" class="match-grid"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="panel-low" style="font-size: 0.875rem; color: var(--on-surface-variant);">
+      <strong>Sources Note:</strong> Grounded exclusively in the provided notebook sources: <em>Jungian Archetypes and Their Representation in the Major Arcana of the Tarot</em> (Paradigm of Knowledge, 2026); Victoria and Albert Museum (<em>A history of tarot cards</em>); <em>A Complete History of Tarot</em> (That Oracle Guy); <em>Red Hand Tarot</em> (Pixel Occult); <em>Tarot Numerology Explained</em> (Tarot With Gord); <em>The Kabbalah and the Occult Tarot, Part II</em> (Jean Huets); <em>Tarot Elements &amp; Dignities</em> (Labyrinthos); <em>The Elements of the Tarot</em> &amp; <em>inTAROTduction</em> (Joy Vernon); <em>The Rider-Waite Tarot Deck</em> (Deckaura); <em>The Evolution of Tarot</em>; <em>The Major Arcana</em> (Little Red Tarot); and reference entries on Tarot of Marseilles, Sola Busca, and Tarot card reading.
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // 1. STRICTLY SOURCE-GROUNDED 78-CARD TAROT DATASET
+    //    Any missing field or prose is explicitly marked "needs source".
+    // =========================================================================
+    const NEEDS = `needs source`;
+
+    const MAJOR_CARDS = [
+      {
+        id: `maj-0`, num: `0`, title: `The Fool`, arcana: `Major`, suit: `Major`, rank: `0`, stage: `stage1`,
+        glyph: `🃏`,
+        keywords: `Creation, potential, innocence, beginnings, openness, spontaneity`,
+        upright: `Undifferentiated psychic potential; beginning an uncertain journey with openness, curiosity, and a faithful leap forward.`,
+        reversed: `Ill-defined themes: recklessness, wasted potential, distraction, fear, lack of awareness.`,
+        symbols: `Cliff edge, butterfly (distraction), bag on stick (minimal possessions), loyal dog, Element of Air, Hebrew letter Aleph.`,
+        hook: `Zero is an empty canvas before the Big Bang—every journey starts with an unafraid leap.`,
+        disagreement: `Placement & number vary: 0 before I in Golden Dawn/RWS; placed between XX and XXI (letter Shin) by Éliphas Lévi; numbered 78/0 in Etteilla; "Il Matto" wild card in 15th-c. Tarocchi.`
+      },
+      {
+        id: `maj-1`, num: `I`, title: `The Magician`, arcana: `Major`, suit: `Major`, rank: `I`, stage: `stage1`,
+        glyph: `🪄`,
+        keywords: `Capability, competence, concentration, communication, manifestation, power`,
+        upright: `Conscious agency and intentionality; linking heaven and earth to manifest will using tools of all four suits.`,
+        reversed: `Ill-defined themes: tricks or illusions, removed from reality, distractions, hampered communication.`,
+        symbols: `Tools of all 4 suits, white gloves (purity), infinity symbol on hat (unlimited potential), elements on skirt, Mercury, letter Bet.`,
+        hook: `All four tools sit on the Magician's table—you already hold everything needed to begin.`,
+        disagreement: `Called "Le Bateleur" (The Juggler/Mountebank) in Tarot de Marseille; letter Aleph in Lévi vs. Bet in Golden Dawn.`
+      },
+      {
+        id: `maj-2`, num: `II`, title: `The High Priestess`, arcana: `Major`, suit: `Major`, rank: `II`, stage: `stage1`,
+        glyph: `🌙`,
+        keywords: `Intuition, the unconscious, receptivity, hidden knowledge`,
+        upright: `Encounter with the unconscious and intuitive wisdom; receptive knowledge paired opposite the active Magician.`,
+        reversed: `Jungian shadow polarity: avoidant secrecy (full traditional reversed list: needs source).`,
+        symbols: `Moon, Hebrew letter Gimel (Golden Dawn). Detailed RWS card imagery: needs source.`,
+        hook: `Where the Magician acts outward, the High Priestess listens inward to the quiet Moon.`,
+        disagreement: `Called "La Papesse" (The Popess) in Visconti-Sforza & Marseille; "Gate of the Sanctuary" in Paul Christian; letter Beth in Lévi vs. Gimel in Golden Dawn.`
+      },
+      {
+        id: `maj-3`, num: `III`, title: `The Empress`, arcana: `Major`, suit: `Major`, rank: `III`, stage: `stage1`,
+        glyph: `🌿`,
+        keywords: `Nature, fertility, generation, maternal principle`,
+        upright: `Complementary generative and maternal principle; nurturing growth, nature, and abundance.`,
+        reversed: `needs source`,
+        symbols: `Planet Venus, Hebrew letter Dalet (Golden Dawn). Detailed RWS card imagery: needs source.`,
+        hook: `The Mother archetype ruled by Venus—generation and natural fertility.`,
+        disagreement: `None noted in numbering; "Isis-Urania" in Paul Christian.`
+      },
+      {
+        id: `maj-4`, num: `IV`, title: `The Emperor`, arcana: `Major`, suit: `Major`, rank: `IV`, stage: `stage1`,
+        glyph: `👑`,
+        keywords: `Structure, masculine authority, paternal principle, power`,
+        upright: `Complementary paternal and structuring principle; healthy order, authority, and the Father archetype.`,
+        reversed: `Jungian dynamic polarity: authoritarian domination (full traditional reversed list: needs source).`,
+        symbols: `Zodiac Aries, Hebrew letter He (Golden Dawn). Detailed RWS card imagery: needs source.`,
+        hook: `Aries structure and steady order—healthy leadership unless rigid into domination.`,
+        disagreement: `Titled "Cubic Stone" in Paul Christian.`
+      },
+      {
+        id: `maj-5`, num: `V`, title: `The Hierophant`, arcana: `Major`, suit: `Major`, rank: `V`, stage: `stage1`,
+        glyph: `🏛️`,
+        keywords: `Tradition, collective symbolic order, guidance, teacher`,
+        upright: `Embodiment of collective tradition, shared values, and the Wise Old Man or teacher figure.`,
+        reversed: `needs source`,
+        symbols: `Zodiac Taurus, Hebrew letter Vau (Golden Dawn). Detailed RWS card imagery: needs source.`,
+        hook: `The Wise Teacher passing down collective tradition and shared meaning.`,
+        disagreement: `Called "Le Pape" (The Pope) in Tarot de Marseille.`
+      },
+      {
+        id: `maj-6`, num: `VI`, title: `The Lovers`, arcana: `Major`, suit: `Major`, rank: `VI`, stage: `stage1`,
+        glyph: `💞`,
+        keywords: `Relationship, polarity, personal choice, union of opposites`,
+        upright: `Psychic opposition and integration; authentic personal choice contrasted with the Hierophant's collective values.`,
+        reversed: `needs source`,
+        symbols: `Zodiac Gemini, Hebrew letter Zayin (Golden Dawn). Detailed RWS card imagery: needs source.`,
+        hook: `Gemini duality asks for a conscious choice that unites inner opposites.`,
+        disagreement: `Titled "Marriage" in Court de Gébelin and "The Two Roads" in Paul Christian; V&A notes varied Renaissance depictions.`
+      },
+      {
+        id: `maj-7`, num: `VII`, title: `The Chariot`, arcana: `Major`, suit: `Major`, rank: `VII`, stage: `stage1`,
+        glyph: `🛡️`,
+        keywords: `Direction, ego victory, self-control, hard work`,
+        upright: `Consolidates outward direction; successful ego victory, self-control, and establishing a functional persona in society.`,
+        reversed: `needs source`,
+        symbols: `Zodiac Cancer, Hebrew letter Heth (Golden Dawn). Detailed RWS card imagery: needs source.`,
+        hook: `The Warrior steers the Chariot outward, crowning Stage 1 ego direction.`,
+        disagreement: `Titled "Osiris Triumphant" in Court de Gébelin and "Dissension" in Etteilla.`
+      },
+      {
+        id: `maj-8`, num: `VIII (or XI)`, title: `Strength`, arcana: `Major`, suit: `Major`, rank: `VIII`, stage: `stage2`,
+        glyph: `🦁`,
+        keywords: `Instinct integration, determination, endurance, tamed lion`,
+        upright: `Establishing a conscious relationship with primal instinct and enduring determination.`,
+        reversed: `needs source`,
+        symbols: `Zodiac Leo, Hebrew letter Teth (Golden Dawn); tamed lion imagery in Marseille/Paul Christian.`,
+        hook: `Leo's inner fortitude—befriending instinct rather than fighting it.`,
+        disagreement: `Numbering disagreement: VIII in Golden Dawn & Rider-Waite-Smith (to match Leo before Libra); XI in Tarot de Marseille, Oswald Wirth, and Thoth ("Lust").`
+      },
+      {
+        id: `maj-9`, num: `IX`, title: `The Hermit`, arcana: `Major`, suit: `Major`, rank: `IX`, stage: `stage2`,
+        glyph: `🏮`,
+        keywords: `Inner reflection, withdrawal, wisdom, solitude`,
+        upright: `Turning inward voluntarily from societal validation to seek inner truth and mature solitude.`,
+        reversed: `Jungian dynamic polarity: defensive isolation (full traditional reversed list: needs source).`,
+        symbols: `Zodiac Virgo, Hebrew letter Yod (Golden Dawn); veiled lamp (Paul Christian).`,
+        hook: `The reclusive sage carries a veiled lamp inward—wisdom vs. defensive isolation.`,
+        disagreement: `Titled "The Sage" / "Wise Man" in Court de Gébelin; "Traitor" in Etteilla's 18th position.`
+      },
+      {
+        id: `maj-10`, num: `X`, title: `Wheel of Fortune`, arcana: `Major`, suit: `Major`, rank: `X`, stage: `stage2`,
+        glyph: `🎡`,
+        keywords: `Destabilization, fate, cycles, limits of ego control`,
+        upright: `Confronting the ego with forces beyond its control; ascent, apogee, and descent on the wheel of fate.`,
+        reversed: `needs source`,
+        symbols: `Planet Jupiter, Hebrew letter Kaph (Golden Dawn); Sphinx & rising/falling wheel (Marseille/Paul Christian).`,
+        hook: `Jupiter turns the Wheel—reminding the ego that cycles rise and fall beyond its grip.`,
+        disagreement: `Titled "The Sphinx" in Paul Christian.`
+      },
+      {
+        id: `maj-11`, num: `XI (or VIII)`, title: `Justice`, arcana: `Major`, suit: `Major`, rank: `XI`, stage: `stage2`,
+        glyph: `⚖️`,
+        keywords: `Fairness, truth, cause and effect, integrity, responsibility`,
+        upright: `Just law and order, moral accountability, and impartial judgment echoing across time.`,
+        reversed: `Ill-defined themes: unfairness, dishonesty, retribution, corruption.`,
+        symbols: `Balanced scales, upward double-edged sword (logic/clarity), blindfold/eye cover (impartiality), one exposed foot, Libra, letter Lamed.`,
+        hook: `Balanced scales and an upward sword—every action carries impartial consequence.`,
+        disagreement: `Numbering disagreement: XI in Golden Dawn & Rider-Waite-Smith (Libra); VIII in Tarot de Marseille, Oswald Wirth, and Thoth ("Adjustment").`
+      },
+      {
+        id: `maj-12`, num: `XII`, title: `The Hanged Man`, arcana: `Major`, suit: `Major`, rank: `XII`, stage: `stage2`,
+        glyph: `🙃`,
+        keywords: `Surrender, disrupted perspective, sacrifice, suspension`,
+        upright: `Disrupting habitual perspective through radical suspension and ego surrender.`,
+        reversed: `needs source`,
+        symbols: `Element Water, Hebrew letter Mem (Golden Dawn). Detailed RWS symbols: needs source.`,
+        hook: `Suspended upside down in Mem's waters—surrendering old sight for a new view.`,
+        disagreement: `Titled "Prudence" in Court de Gébelin/Etteilla, "The Sacrifice" in Paul Christian, and "The Traitor" in earlier Italian versions.`
+      },
+      {
+        id: `maj-13`, num: `XIII`, title: `Death`, arcana: `Major`, suit: `Major`, rank: `XIII`, stage: `stage2`,
+        glyph: `🦋`,
+        keywords: `Symbolic transformation, transition, ego-death, rebirth`,
+        upright: `Inevitable dissolution of outgrown psychic structures; painful transition into becoming something new.`,
+        reversed: `needs source`,
+        symbols: `Zodiac Scorpio, Hebrew letter Nun (Golden Dawn); skeleton reaper in Marseille (bow in Visconti-Sforza).`,
+        hook: `Change cannot be deterred—letting the outgrown fall away so transformation occurs.`,
+        disagreement: `Often left unnamed ("L'Arcane sans nom") in Tarot de Marseille.`
+      },
+      {
+        id: `maj-14`, num: `XIV`, title: `Temperance`, arcana: `Major`, suit: `Major`, rank: `XIV`, stage: `stage2`,
+        glyph: `🏺`,
+        keywords: `Balance, moderation, tranquility, integration, patience`,
+        upright: `Alchemical re-integration of opposites; centered flow, measured calm, and staying true to purpose amid chaos.`,
+        reversed: `Ill-defined themes: imbalance, conflict, excesses, stress, tension, impatience, haste, competition.`,
+        symbols: `Androgynous angel, two cups transferring water, triangle inside square on forehead, one foot in water/one on ground, rising halo, Sagittarius, letter Samekh.`,
+        hook: `One foot on earth, one in water—pouring opposites into tranquil harmony.`,
+        disagreement: `Titled "Art" in Crowley's Book of Thoth.`
+      },
+      {
+        id: `maj-15`, num: `XV`, title: `The Devil`, arcana: `Major`, suit: `Major`, rank: `XV`, stage: `stage3`,
+        glyph: `⛓️`,
+        keywords: `Shadow confrontation, unconscious bondage, repressed desires`,
+        upright: `Direct confrontation with the Jungian Shadow—unconscious attachments, addictions, and projections.`,
+        reversed: `needs source`,
+        symbols: `Zodiac Capricorn, Hebrew letter Ayin (Golden Dawn); underworld realm (Marseille).`,
+        hook: `Meeting the Shadow face-to-face exposes the chains of unconscious attachment.`,
+        disagreement: `Titled "Typhon" in Court de Gébelin and Paul Christian.`
+      },
+      {
+        id: `maj-16`, num: `XVI`, title: `The Tower`, arcana: `Major`, suit: `Major`, rank: `XVI`, stage: `stage3`,
+        glyph: `⚡`,
+        keywords: `Dissolution of rigid structures, chaos, shattered illusions`,
+        upright: `Sudden shattering of false ego structures and rigid defense mechanisms; unwanted but clearing upheaval.`,
+        reversed: `needs source`,
+        symbols: `Tower rising to sky struck by lightning, Planet Mars, Hebrew letter Pe (Golden Dawn).`,
+        hook: `Mars' lightning shatters rigid walls that the ego mistook for shelter.`,
+        disagreement: `Called "La Maison Dieu" (House of God) in Marseille; "Castle of Plutus" in Gébelin; depicted as a tree in Belgian/Viéville tarots.`
+      },
+      {
+        id: `maj-17`, num: `XVII`, title: `The Star`, arcana: `Major`, suit: `Major`, rank: `XVII`, stage: `stage3`,
+        glyph: `⭐`,
+        keywords: `Renewal, hope, vulnerability, fertility and growth`,
+        upright: `Hope and renewal after darkness; stripped of illusion, opening toward healing and future goals.`,
+        reversed: `needs source`,
+        symbols: `Zodiac Aquarius, Hebrew letter Tsade (Golden Dawn). Detailed RWS imagery: needs source.`,
+        hook: `Aquarian starlight after the Tower—quiet hope and authentic renewal.`,
+        disagreement: `Titled "Sirius / The Dog Star" in Court de Gébelin; "Desolation" in Etteilla.`
+      },
+      {
+        id: `maj-18`, num: `XVIII`, title: `The Moon`, arcana: `Major`, suit: `Major`, rank: `XVIII`, stage: `stage3`,
+        glyph: `🌕`,
+        keywords: `Illusion, fear, anxiety, hidden self, subconscious, dreams`,
+        upright: `Navigating the deep unconscious, hidden feelings, repressed memories, and uncertain twilight.`,
+        reversed: `Ill-defined themes: depression, unhealthy mental states, confusion, directionlessness, repression, meaninglessness.`,
+        symbols: `Zodiac Pisces, Hebrew letter Qoph (Golden Dawn). Detailed RWS imagery: needs source.`,
+        hook: `Piscean twilight—walking patiently through fog, dream-logic, and the hidden self.`,
+        disagreement: `None in standard numbering.`
+      },
+      {
+        id: `maj-19`, num: `XIX`, title: `The Sun`, arcana: `Major`, suit: `Major`, rank: `XIX`, stage: `stage3`,
+        glyph: `☀️`,
+        keywords: `Emergence of consciousness, clarity, blazing light, happiness`,
+        upright: `Conscious illumination, renewed consciousness, and unconditioned clarity (symbolic opposite of Death).`,
+        reversed: `needs source`,
+        symbols: `The Sun, Hebrew letter Resh (Golden Dawn); "Blazing Light" (Paul Christian). Detailed RWS imagery: needs source.`,
+        hook: `After the Moon's twilight, Resh brings unclouded daylight consciousness.`,
+        disagreement: `Etteilla assigned "Poverty/Prison" vs. Paul Christian's "(earthly) Happiness".`
+      },
+      {
+        id: `maj-20`, num: `XX`, title: `Judgement`, arcana: `Major`, suit: `Major`, rank: `XX`, stage: `stage3`,
+        glyph: `🎺`,
+        keywords: `Psychological rebirth, renewal, self-acceptance, awakening`,
+        upright: `Psychological rebirth and inner awakening; integrating the past into a renewed calling.`,
+        reversed: `needs source`,
+        symbols: `Element Fire, Hebrew letter Shin (Golden Dawn); awakening of the dead (Marseille/Paul Christian).`,
+        hook: `Shin's fire sounds the call to psychological rebirth and self-acceptance.`,
+        disagreement: `Titled "The Aeon" in Crowley's Book of Thoth and "The Creation" in Court de Gébelin.`
+      },
+      {
+        id: `maj-21`, num: `XXI`, title: `The World`, arcana: `Major`, suit: `Major`, rank: `XXI`, stage: `stage3`,
+        glyph: `🌍`,
+        keywords: `Completion, integration, wholeness, enlightenment, accomplishment`,
+        upright: `Completion of the Fool's Journey; holistic integration of conscious and unconscious (Jungian Self) and celebrating a milestone.`,
+        reversed: `Ill-defined themes: procrastination, short-cuts, enslaved by the material, refusing closure, spiritual stagnation.`,
+        symbols: `Calm figure wrapped in ribbons, 4 fixed zodiac signs (4 elements/suits/seasons/corners), Saturn, Earth, letter Tav.`,
+        hook: `All four elements harmonize around Tav—the realized Self completes the cycle.`,
+        disagreement: `Titled "The Universe" in Golden Dawn & Thoth; "Time" in Court de Gébelin.`
+      }
+    ];
+
+    const SUIT_META = {
+      Wands: {
+        name: `Wands`, altNames: `Batons, Rods, Staves`, glyph: `🔥`,
+        element: `Fire`, polarity: `Active`, kabbalah: `Yod · Atziluth (Archetypal / Spiritual)`,
+        lifeArea: `Creativity, action, willpower, passion, ambition, expansion`,
+        tone: `Fast-moving, fiery, inspired, and driven`,
+        disagreement: `A.E. Thierens assigned Wands to Air (sources otherwise agree on Fire).`
+      },
+      Cups: {
+        name: `Cups`, altNames: `Goblets, Vessels`, glyph: `💧`,
+        element: `Water`, polarity: `Passive`, kabbalah: `Heh · Briah (Creative / Emotional)`,
+        lifeArea: `Emotions, relationships, intuition, feelings, spiritual openness`,
+        tone: `Receptive, fluid, compassionate, and introspective`,
+        disagreement: `Consistent across sources as Water.`
+      },
+      Swords: {
+        name: `Swords`, altNames: `Blades`, glyph: `⚔️`,
+        element: `Air`, polarity: `Active`, kabbalah: `Vau · Yetzirah (Formative / Mental)`,
+        lifeArea: `Logic, ideas, intellect, communication, conflict, clarity`,
+        tone: `Sharp, analytical, decisive, and prone to mental tension`,
+        disagreement: `Éliphas Lévi & A.E. Thierens assigned Swords to Earth; Italian Crystal deck assigned Swords to Water.`
+      },
+      Pentacles: {
+        name: `Pentacles`, altNames: `Coins, Disks`, glyph: `🪙`,
+        element: `Earth`, polarity: `Passive`, kabbalah: `Final Heh · Assiah (Material / Physical)`,
+        lifeArea: `Material world, finances, health, body, nature, practical work`,
+        tone: `Grounded, steady, deliberate, and tangible`,
+        disagreement: `Éliphas Lévi assigned Pentacles to Air; A.E. Thierens assigned Pentacles to Fire.`
+      }
+    };
+
+    const SEPHIROTH_NUMS = [
+      { num: 1, rank: `Ace`, sephirah: `1 · Kether (Crown)`, theme: `Beginnings and raw potential—an open door before follow-through.`, hasProse: true },
+      { num: 2, rank: `Two`, sephirah: `2 · Chokmah (Wisdom)`, theme: `Weighing two options, balance, or pairing polarity.`, hasProse: true },
+      { num: 3, rank: `Three`, sephirah: `3 · Binah (Understanding)`, theme: `needs source (Sephirah: Binah / Understanding)`, hasProse: false },
+      { num: 4, rank: `Four`, sephirah: `4 · Chesed (Mercy / Love)`, theme: `needs source (Sephirah: Chesed / Mercy)`, hasProse: false },
+      { num: 5, rank: `Five`, sephirah: `5 · Geburah (Strength / Severity)`, theme: `Disruption, conflict, loss, or struggle across all suits.`, hasProse: true },
+      { num: 6, rank: `Six`, sephirah: `6 · Tiphareth (Beauty / Mildness)`, theme: `Harmony, restoration, fair exchange, and recovery after the Five.`, hasProse: true },
+      { num: 7, rank: `Seven`, sephirah: `7 · Netzach (Victory / Firmness)`, theme: `needs source (Sephirah: Netzach / Victory)`, hasProse: false },
+      { num: 8, rank: `Eight`, sephirah: `8 · Hod (Glory / Splendor)`, theme: `needs source (Sephirah: Hod / Glory)`, hasProse: false },
+      { num: 9, rank: `Nine`, sephirah: `9 · Yesod (Foundation / Basis)`, theme: `Culminating personal threshold—fruition or solitary anxiety.`, hasProse: true },
+      { num: 10, rank: `Ten`, sephirah: `10 · Malkuth (Kingdom)`, theme: `Completion—where the suit lands before a new Ace cycle begins.`, hasProse: true }
+    ];
+
+    const PIP_DATA = {
+      Wands: {
+        1: { title: `Root of the Powers of Fire`, kw: `Potential, creation, energy, passion, discovery, breakthrough`, up: `Initial spark of creativity or breakthrough that gets a dream moving; wand of fire with sprouting plant growth.`, rev: `Ill-defined themes: recklessness, thoughtlessness, low energy, executive dysfunction, difficulty beginning.`, hook: `A sprouting flame—the first spark of creative fire.` },
+        2: { title: `Dominion`, kw: `Planning, potential, preparation`, up: `Potential energy that has not been released yet; planning the road ahead.`, rev: NEEDS, hook: `Holding fire in reserve while mapping the next step.` },
+        3: { title: `Established Strength`, kw: `Established Strength (Sephirah: Binah)`, up: NEEDS, rev: NEEDS, hook: `needs source (Golden Dawn title: Established Strength).` },
+        4: { title: `Perfected Work`, kw: `Perfected Work (Sephirah: Chesed)`, up: NEEDS, rev: NEEDS, hook: `needs source (Golden Dawn title: Perfected Work).` },
+        5: { title: `Strife`, kw: `Conflict, disagreements, competition`, up: `Active friction, competing drives, and disagreements in the arena of action.`, rev: NEEDS, hook: `Five sparks colliding—energetic friction and competition.` },
+        6: { title: `Victory`, kw: `Earned recognition, forward momentum, victory`, up: `Earned recognition and forward momentum restoring confidence after Five's strife.`, rev: NEEDS, hook: `Tiphareth harmony crowns Wands with earned victory.` },
+        7: { title: `Valour`, kw: `Valour (Sephirah: Netzach)`, up: NEEDS, rev: NEEDS, hook: `needs source (Golden Dawn title: Valour).` },
+        8: { title: `Swiftness`, kw: `Swiftness (Sephirah: Hod)`, up: NEEDS, rev: NEEDS, hook: `needs source (Golden Dawn title: Swiftness).` },
+        9: { title: `Great Strength`, kw: `Last stand, test of faith, see it through, great strength`, up: `Standing firm through a final test of endurance to see an effort through.`, rev: NEEDS, hook: `Weary but unbroken—one last stand of fiery endurance.` },
+        10: { title: `Oppression`, kw: `Overwhelm, burden, burnout, oppression`, up: `Carrying too much fiery load; overwhelm signaling something must be put down.`, rev: NEEDS, hook: `Ten wands at once—burnout calls for setting a burden down.` }
+      },
+      Cups: {
+        1: { title: `Root of the Powers of Water`, kw: `Creation, new relationships, new life, unconditional love`, up: `Emotional seed of love, intuition, and spiritual awakening; dove in cup, lotus below, 5 streams for the senses.`, rev: `Ill-defined themes: vulnerability, repressing emotions, emotional numbness, disconnect from emotional self.`, hook: `An overflowing chalice with five streams—opening the heart's senses.` },
+        2: { title: `Love`, kw: `Connection, partnership, balance, love`, up: `Genuine one-on-one emotional connection or examining balance within a partnership.`, rev: NEEDS, hook: `Two cups raised together—mutual recognition and emotional balance.` },
+        3: { title: `Abundance`, kw: `Abundance (Sephirah: Binah)`, up: NEEDS, rev: NEEDS, hook: `needs source (Golden Dawn title: Abundance).` },
+        4: { title: `Pleasure`, kw: `Pleasure (Sephirah: Chesed)`, up: NEEDS, rev: NEEDS, hook: `needs source (Golden Dawn title: Pleasure).` },
+        5: { title: `Loss in Pleasure`, kw: `Regret, disappointment, pessimism, loss`, up: `Grief or disappointment over spilled expectations while overlooking what remains.`, rev: NEEDS, hook: `Geburah tests the heart with regret and loss.` },
+        6: { title: `Joy`, kw: `Joy, past resurfacing`, up: `Something from the past returning for reflection, bringing gentle restoration or joy.`, rev: NEEDS, hook: `Tiphareth softens Water—nostalgia and restored joy.` },
+        7: { title: `Illusory Success`, kw: `Illusory Success (Sephirah: Netzach)`, up: NEEDS, rev: NEEDS, hook: `needs source (Golden Dawn title: Illusory Success).` },
+        8: { title: `Abandoned Success`, kw: `Abandoned Success (Sephirah: Hod)`, up: NEEDS, rev: NEEDS, hook: `needs source (Golden Dawn title: Abandoned Success).` },
+        9: { title: `Material Happiness`, kw: `Satisfaction, gratitude, pride, material happiness`, up: `Emotional satisfaction, gratitude, and quiet pride in what has been nourished.`, rev: NEEDS, hook: `Nine cups lined up—a pause for gratitude and contentment.` },
+        10: { title: `Perfected Success`, kw: `Harmony, joy, contentment, perfected success`, up: `Emotional fulfillment where connections feed into each other and back into you.`, rev: NEEDS, hook: `Malkuth brings Water home into shared harmony and joy.` }
+      },
+      Swords: {
+        1: { title: `Root of the Powers of Air`, kw: `Clarity, singular thought (full Red Hand prose: needs source)`, up: `One clear thought that cuts through the noise; pure unmanifest root of Air.`, rev: NEEDS, hook: `A single blade cutting cleanly through fog.` },
+        2: { title: `Peace Restored`, kw: `Decision, stalemate, peace restored`, up: `A decision narrowed to two options with eyes firmly shut; temporary truce.`, rev: NEEDS, hook: `Two crossed blades—weighing a choice with eyes closed.` },
+        3: { title: `Sorrow`, kw: `Sorrow (Sephirah: Binah)`, up: NEEDS, rev: NEEDS, hook: `needs source (Golden Dawn title: Sorrow).` },
+        4: { title: `Rest from Strife`, kw: `Rest from Strife (Sephirah: Chesed)`, up: NEEDS, rev: NEEDS, hook: `needs source (Golden Dawn title: Rest from Strife).` },
+        5: { title: `Defeat`, kw: `Disagreement, conflict, winning at all costs, defeat`, up: `Hollow victory or bitter conflict; RWS depicts a fully realized scene of defeat and discord.`, rev: NEEDS, hook: `Winning an argument while losing trust—the cost of Five of Swords.` },
+        6: { title: `Earned Success`, kw: `Moving on, transition, earned success`, up: `Moving on thoughtfully—ensuring you leave the right patterns behind, not just painful ones.`, rev: NEEDS, hook: `Steering calmly away from rough water toward clearer air.` },
+        7: { title: `Unstable Effort`, kw: `Unstable Effort (Sephirah: Netzach)`, up: NEEDS, rev: NEEDS, hook: `needs source (Golden Dawn title: Unstable Effort).` },
+        8: { title: `Shortened Force`, kw: `Shortened Force (Sephirah: Hod)`, up: NEEDS, rev: NEEDS, hook: `needs source (Golden Dawn title: Shortened Force).` },
+        9: { title: `Despair and Cruelty`, kw: `Anxiety, depression, sleepless nights, despair`, up: `Mental overwhelm, sleepless worry, and harsh self-torturing thoughts in the dark.`, rev: NEEDS, hook: `Yesod amplifies Air at night—thoughts spinning without rest.` },
+        10: { title: `Ruin`, kw: `Painful ending, breakthrough, hope, ruin`, up: `Complete collapse of a way of thinking—painful at impact, yet ultimately a release.`, rev: NEEDS, hook: `Rock bottom of an old mindset means the sky can finally clear.` }
+      },
+      Pentacles: {
+        1: { title: `Root of the Powers of Earth`, kw: `New work, financial opportunity, sustenance, tangible growth`, up: `Material opportunity landing; start of a practical skill set, constructive growth, and harmony with nature.`, rev: `Ill-defined themes: greed, exploitation, missed opportunity, lack of spiritual harmony, overwork.`, hook: `A solid coin offered in hand—the seed of tangible work.` },
+        2: { title: `Harmonious Change`, kw: `Balancing, adaptability, time management, harmonious change`, up: `Juggling practical priorities with adaptability and steady time management.`, rev: NEEDS, hook: `Keeping two coins moving in rhythm without dropping either.` },
+        3: { title: `Material Works`, kw: `Material Works (Sephirah: Binah)`, up: NEEDS, rev: NEEDS, hook: `needs source (Golden Dawn title: Material Works).` },
+        4: { title: `Earthly Power`, kw: `Earthly Power (Sephirah: Chesed)`, up: NEEDS, rev: NEEDS, hook: `needs source (Golden Dawn title: Earthly Power).` },
+        5: { title: `Earthly Trouble`, kw: `Isolation, poverty, idolisation, earthly trouble`, up: `Material hardship, feeling shut out in the cold, or clinging to scarcity fears.`, rev: NEEDS, hook: `Geburah tests Earth—scarcity and isolation ask for mutual aid.` },
+        6: { title: `Material Success`, kw: `Exchange of resources, power dynamics, material success`, up: `Fair exchange of resources, while noticing who holds power in giving and receiving.`, rev: NEEDS, hook: `Balanced scales in Earth—generosity and fair exchange.` },
+        7: { title: `Success Unfulfilled`, kw: `Success Unfulfilled (Sephirah: Netzach)`, up: NEEDS, rev: NEEDS, hook: `needs source (Golden Dawn title: Success Unfulfilled).` },
+        8: { title: `Prudence`, kw: `Prudence (Sephirah: Hod)`, up: NEEDS, rev: NEEDS, hook: `needs source (Golden Dawn title: Prudence).` },
+        9: { title: `Material Gain`, kw: `Abundance, self-sufficiency, independence, material gain`, up: `Self-reliant abundance earned through patient cultivation and independence.`, rev: NEEDS, hook: `Standing comfortably in a garden you cultivated yourself.` },
+        10: { title: `Wealth`, kw: `Financial completion, security, legacy, wealth`, up: `Abundance and lasting stability that extends beyond the individual into legacy.`, rev: NEEDS, hook: `Malkuth grounds Earth into enduring family and community legacy.` }
+      }
+    };
+
+    const COURT_RICH = {
+      'Wands-King': {
+        title: `Sovereign of the Flame and Lightning`,
+        kw: `Honorable, leadership, entrepreneur, virtuous`,
+        up: `Fire of Fire: visionary leadership, charisma, and directing others to execute a creative vision over the long haul (lion & ouroboros salamander).`,
+        rev: `Ill-defined themes: impulsive, ruthless, cruel, brutal.`,
+        hook: `Fire in Fire—charismatic leadership sustained by the salamander of endurance.`
+      },
+      'Cups-Knight': {
+        title: `Monarch of the Chariot of the Waters`,
+        kw: `Hidden passion, giving, creative, romantic, imaginative`,
+        up: `Air of Water: intuitive, artistic, romantic energy on a white horse with wings and fish—following deep creative and emotional currents.`,
+        rev: `Ill-defined themes: unrealistic, selfish, jealous, secretive, volatility.`,
+        hook: `Winged Air gliding over Water—the imaginative, romantic quest.`
+      },
+      'Swords-Page': {
+        title: `Lotus of the Palace of Air`,
+        kw: `Clever, outgoing, aggressive, knowledge-seeking, curious`,
+        up: `Earth of Air: enthusiastic, sharp-minded, and adaptive; using intellect as an indefatigable tool as clouds clear around the sword.`,
+        rev: `Ill-defined themes: vengeful, destructive, hasty, conflict-driven.`,
+        hook: `Fresh curiosity lifting the sword above clearing clouds.`
+      },
+      'Pentacles-Knight': {
+        title: `Monarch of the Chariot of Earth`,
+        kw: `Hard-working, focus, building, responsibility, reliability`,
+        up: `Air of Earth: the only stationary knight, studying the pentacle to plan the route ahead—deliberate work yielding steady reward.`,
+        rev: `Ill-defined themes: stubbornness, emotionally distant, insensitive, boring, dull, out of touch.`,
+        hook: `The one knight who pauses to map the terrain before taking a step.`
+      }
+    };
+
+    const SOLA_BUSCA_COURTS = {
+      'Cups-Knight': `Natanabo`, 'Cups-Queen': `Polisena`, 'Cups-King': `Lucio Cecilio R.`,
+      'Pentacles-Knight': `Sarafino`, 'Pentacles-Queen': `Elena (Helen of Troy)`, 'Pentacles-King': `R. Filipo`,
+      'Wands-Knight': `Apolino`, 'Wands-Queen': `Palas (Athena)`, 'Wands-King': `Levio Plauto R.`,
+      'Swords-Knight': `Amone`, 'Swords-Queen': `Olinpia`, 'Swords-King': `Alecxandro M. (Alexander the Great)`
+    };
+
+    // Build unified 78-card array
+    const ALL_CARDS = [];
+    MAJOR_CARDS.forEach(c => ALL_CARDS.push({ ...c, rich: true }));
+
+    const SUIT_LIST = [`Wands`, `Cups`, `Swords`, `Pentacles`];
+    const COURT_RANKS = [
+      { rank: `Page`, glyph: `📜`, thothNote: `Renamed "Princess" in Golden Dawn / Thoth; "Valet/Knave" in Marseille.` },
+      { rank: `Knight`, glyph: `🐎`, thothNote: `Renamed "Prince" in Golden Dawn / Thoth (swapped rank order with King).` },
+      { rank: `Queen`, glyph: `👸`, thothNote: `Consistent title across RWS, Marseille, and Thoth.` },
+      { rank: `King`, glyph: `👑`, thothNote: `Renamed "Knight" in Golden Dawn / Thoth (swapped order with Prince).` }
+    ];
+
+    SUIT_LIST.forEach(suit => {
+      const meta = SUIT_META[suit];
+      SEPHIROTH_NUMS.forEach(s => {
+        const pip = PIP_DATA[suit][s.num];
+        const cardId = `min-${suit.toLowerCase()}-${s.num}`;
+        const name = `${s.rank} of ${suit}`;
+        ALL_CARDS.push({
+          id: cardId,
+          num: `${s.num}`,
+          title: name,
+          arcana: `Minor`,
+          suit: suit,
+          rank: s.rank,
+          glyph: meta.glyph,
+          keywords: pip.kw,
+          upright: pip.up,
+          reversed: pip.rev,
+          symbols: `${meta.element} (${meta.polarity}) · ${s.sephirah} · Golden Dawn title: "${pip.title}"`,
+          hook: pip.hook,
+          disagreement: meta.disagreement,
+          rich: pip.up !== NEEDS
+        });
+      });
+
+      COURT_RANKS.forEach(cr => {
+        const key = `${suit}-${cr.rank}`;
+        const rich = COURT_RICH[key];
+        const sb = SOLA_BUSCA_COURTS[key];
+        const cardId = `min-${suit.toLowerCase()}-${cr.rank.toLowerCase()}`;
+        ALL_CARDS.push({
+          id: cardId,
+          num: cr.rank,
+          title: `${cr.rank} of ${suit}`,
+          arcana: `Minor`,
+          suit: suit,
+          rank: cr.rank,
+          glyph: `${meta.glyph}${cr.glyph}`,
+          keywords: rich ? rich.kw : NEEDS,
+          upright: rich ? rich.up : NEEDS,
+          reversed: rich ? rich.rev : NEEDS,
+          symbols: `${meta.element} (${meta.polarity}) · ${rich ? rich.title : `Golden Dawn/Thoth title & elemental pair: needs source`}${sb ? ` · Sola Busca figure: ${sb}` : ``}`,
+          hook: rich ? rich.hook : NEEDS,
+          disagreement: `${cr.thothNote} ${meta.disagreement}`,
+          rich: Boolean(rich)
+        });
+      });
+    });
+
+    const DISAGREEMENTS = [
+      {
+        topic: `Strength & Justice Numbering`,
+        a: `Golden Dawn & Rider-Waite-Smith: VIII Strength (Leo) and XI Justice (Libra), swapped to align with zodiac order.`,
+        b: `Tarot de Marseille, Oswald Wirth & Thoth: VIII Justice / Adjustment and XI Strength / Lust.`
+      },
+      {
+        topic: `The Fool's Position`,
+        a: `Golden Dawn, RWS & Wirth: Numbered 0 at the start before I The Magician (Aleph / Air).`,
+        b: `Éliphas Lévi placed Le Mat between XX and XXI (Shin); Etteilla numbered it 78 (or 0); Paul Christian placed it as 0 The Crocodile between 20 and 21.`
+      },
+      {
+        topic: `Elemental Suit Attributions`,
+        a: `Golden Dawn, RWS & Labyrinthos: Wands = Fire, Cups = Water, Swords = Air, Pentacles = Earth.`,
+        b: `Éliphas Lévi: Swords = Earth, Pentacles = Air. A.E. Thierens: Wands = Air, Pentacles = Fire, Swords = Earth. Italian Crystal deck: Swords = Water.`
+      },
+      {
+        topic: `Court Card Titles & Hierarchy`,
+        a: `Marseille & Rider-Waite-Smith: Page (or Valet/Knave), Knight, Queen, King.`,
+        b: `Golden Dawn & Thoth: Swapped Knight/King order and renamed to Princess, Prince, Queen, Knight.`
+      },
+      {
+        topic: `Minor Arcana Pip Illustrations`,
+        a: `Rider-Waite-Smith (1909): Pamela Colman Smith painted full narrative scenes on all 40 pip cards for intuitive reading.`,
+        b: `Tarot de Marseille & Etteilla: Non-scenic pip cards showing only suit symbols (reading relies on numerology & Kabbalah).`
+      }
+    ];
+
+    const STUDY_PLAN = [
+      { week: 1, title: `Week 1 · Deck Architecture & Major Arcana (0–XI)`, days: [
+        { id: `w1d1`, label: `Day 1: Learn the 78-card split (22 Major + 56 Minor) and draw your first Card of the Day.` },
+        { id: `w1d2`, label: `Day 2: Study Cards 0–III (Fool, Magician, High Priestess, Empress) & write personal mnemonics.` },
+        { id: `w1d3`, label: `Day 3: Study Cards IV–VII (Emperor through Chariot) completing Stage 1 (Ego & Socialization).` },
+        { id: `w1d4`, label: `Day 4: Drill Cards 0–VII with bidirectional flashcards (Name ↔ Meaning).` },
+        { id: `w1d5`, label: `Day 5: Study Cards VIII–XI (Strength, Hermit, Wheel, Justice) and note the VIII/XI numbering split.` },
+        { id: `w1d6`, label: `Day 6: Run a 10-card Spaced Repetition session on Major Arcana.` },
+        { id: `w1d7`, label: `Day 7: Complete a Matching Game round and review your weakest cards.` }
+      ]},
+      { week: 2, title: `Week 2 · Major Arcana Completion (XII–XXI) & Jungian Stages`, days: [
+        { id: `w2d1`, label: `Day 8: Study Cards XII–XIV (Hanged Man, Death, Temperance) completing Stage 2.` },
+        { id: `w2d2`, label: `Day 9: Study Cards XV–XVII (Devil, Tower, Star) entering Stage 3 (Shadow & Awakening).` },
+        { id: `w2d3`, label: `Day 10: Study Cards XVIII–XXI (Moon, Sun, Judgement, World) and review the Fool-to-World polarity.` },
+        { id: `w2d4`, label: `Day 11: Take a Multiple-Choice Quiz on all 22 Major Arcana.` },
+        { id: `w2d5`, label: `Day 12: Drill Meaning → Name flashcards for all 22 Major Arcana.` },
+        { id: `w2d6`, label: `Day 13: Try the Type-the-Keywords quiz on source-rich Major cards.` },
+        { id: `w2d7`, label: `Day 14: Review the 3 Jungian stages on the Patterns tab and mark mastered Majors.` }
+      ]},
+      { week: 3, title: `Week 3 · Elemental Suits & Numerology (Ace–Ten)`, days: [
+        { id: `w3d1`, label: `Day 15: Learn the 4 Elemental Suits (Wands/Fire, Cups/Water, Swords/Air, Pentacles/Earth) & Polarities.` },
+        { id: `w3d2`, label: `Day 16: Compare all four Aces and Twos across suits using the Patterns table.` },
+        { id: `w3d3`, label: `Day 17: Study the Fives (Crisis/Strife) and Sixes (Restoration) across all four suits.` },
+        { id: `w3d4`, label: `Day 18: Study the Nines (Threshold) and Tens (Completion) across all four suits.` },
+        { id: `w3d5`, label: `Day 19: Review Sephiroth titles (Binah 3, Chesed 4, Netzach 7, Hod 8) noting where prose needs source.` },
+        { id: `w3d6`, label: `Day 20: Run Spaced Repetition filtered to Minor Arcana.` },
+        { id: `w3d7`, label: `Day 21: Play Matching Game rounds for Wands, Cups, Swords, and Pentacles.` }
+      ]},
+      { week: 4, title: `Week 4 · Court Cards, Elemental Dignities & Full Integration`, days: [
+        { id: `w4d1`, label: `Day 22: Study the 4 documented Court Cards (King of Wands, Knight of Cups, Page of Swords, Knight of Pentacles).` },
+        { id: `w4d2`, label: `Day 23: Review Court Card naming disagreements (RWS vs. Thoth/Golden Dawn) & Sola Busca figures.` },
+        { id: `w4d3`, label: `Day 24: Study Elemental Dignities (Active synergy, Passive synergy, and Oppositions).` },
+        { id: `w4d4`, label: `Day 25: Filter Practice to "All 78 Cards" and clear your Spaced Repetition due queue.` },
+        { id: `w4d5`, label: `Day 26: Take a 10-question Type-the-Keywords quiz on Source-Rich cards.` },
+        { id: `w4d6`, label: `Day 27: Audit your Weakest Cards list and refine your custom mnemonics.` },
+        { id: `w4d7`, label: `Day 28: Export your study notes and reflect on 4 weeks of symbolic study.` }
+      ]}
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE & PERSISTENCE (notebookAppApi)
+    // =========================================================================
+    let appState = {
+      mastery: {},       // { [cardId]: 'unseen' | 'learning' | 'almost' | 'mastered' }
+      srs: {},           // { [cardId]: { reps: number, misses: number, dueStep: number } }
+      mnemonics: {},     // { [cardId]: string }
+      quizStats: { totalAnswered: 0, totalCorrect: 0, cardErrors: {} },
+      studyPlanDone: {}, // { [dayId]: boolean }
+      dailyDraw: { date: ``, cardId: ``, reflectionNote: `` },
+      streak: { count: 0, lastDate: `` },
+      stepCounter: 0
+    };
+
+    let currentTab = `home`;
+    let selectedWeek = 1;
+    let currentPracticeMode = `flashcards`;
+    let fcDeck = [...ALL_CARDS];
+    let fcIndex = 0;
+    let fcFlipped = false;
+    let srsCurrentId = null;
+    let srsFlipped = false;
+    let quizType = `mc`;
+    let quizSession = { answered: 0, correct: 0, currentCard: null, options: [], answeredCurrent: false };
+    let matchRound = { tiles: [], selectedIdx: null, matchedPairs: 0, lock: false };
+
+    function getTodayISO() {
+      const d = new Date();
+      return d.toISOString().slice(0, 10);
+    }
+
+    async function persistState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          await window.notebookAppApi.setAppState(appState);
+        } catch (e) {
+          // Ignore persistence errors silently in non-hosted preview
+        }
+      }
+    }
+
+    function recordActivityToday() {
+      const today = getTodayISO();
+      if (appState.streak.lastDate === today) return;
+      if (appState.streak.lastDate) {
+        const prev = new Date(appState.streak.lastDate);
+        const curr = new Date(today);
+        const diffDays = Math.round((curr - prev) / 86400000);
+        if (diffDays === 1) {
+          appState.streak.count += 1;
+        } else {
+          appState.streak.count = 1;
+        }
+      } else {
+        appState.streak.count = 1;
+      }
+      appState.streak.lastDate = today;
+    }
+
+    // =========================================================================
+    // 3. NAVIGATION & RENDERING HELPERS
+    // =========================================================================
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll(`.nav-btn`).forEach(btn => {
+        btn.classList.toggle(`active`, btn.dataset.tab === tab);
+      });
+      [`home`, `major`, `minor`, `patterns`, `practice`].forEach(t => {
+        const el = document.getElementById(`tab-${t}`);
+        if (el) el.classList.toggle(`hidden`, t !== tab);
+      });
+      if (tab === `major`) renderMajorGrid();
+      if (tab === `minor`) renderMinorGrid();
+      if (tab === `patterns`) renderPatternsTab();
+      if (tab === `practice`) {
+        onPracticeFilterChange();
+      }
+    }
+
+    function badgeForNeeds(text) {
+      if (text === NEEDS) {
+        return `<span class="badge badge-needs">needs source</span>`;
+      }
+      return escapeHtml(text);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`);
+    }
+
+    function getCardById(id) {
+      return ALL_CARDS.find(c => c.id === id) || ALL_CARDS[0];
+    }
+
+    // =========================================================================
+    // 4. HOME, KPI DASHBOARD, DAILY DRAW & 4-WEEK PLAN
+    // =========================================================================
+    function updateDashboardKPIs() {
+      let masteredCount = 0;
+      let learningCount = 0;
+      const groups = {
+        Major: { total: 22, mastered: 0, errors: 0 },
+        Wands: { total: 14, mastered: 0, errors: 0 },
+        Cups: { total: 14, mastered: 0, errors: 0 },
+        Swords: { total: 14, mastered: 0, errors: 0 },
+        Pentacles: { total: 14, mastered: 0, errors: 0 }
+      };
+
+      ALL_CARDS.forEach(c => {
+        const st = appState.mastery[c.id] || `unseen`;
+        const gKey = c.arcana === `Major` ? `Major` : c.suit;
+        if (st === `mastered`) {
+          masteredCount += 1;
+          groups[gKey].mastered += 1;
+        } else if (st === `learning` || st === `almost`) {
+          learningCount += 1;
+        }
+        const srsMiss = (appState.srs[c.id] && appState.srs[c.id].misses) || 0;
+        const quizErr = (appState.quizStats.cardErrors && appState.quizStats.cardErrors[c.id]) || 0;
+        groups[gKey].errors += srsMiss + quizErr;
+      });
+
+      const unseenCount = 78 - masteredCount - learningCount;
+      const pct = Math.round((masteredCount / 78) * 100);
+
+      const kpiMastered = document.getElementById(`kpi-mastered`);
+      const kpiBar = document.getElementById(`kpi-mastered-bar`);
+      const kpiLearning = document.getElementById(`kpi-learning-note`);
+      if (kpiMastered) kpiMastered.textContent = `${masteredCount} / 78`;
+      if (kpiBar) kpiBar.style.width = `${pct}%`;
+      if (kpiLearning) kpiLearning.textContent = `${learningCount} in progress · ${unseenCount} unseen`;
+
+      const kpiStreak = document.getElementById(`kpi-streak`);
+      const kpiStreakNote = document.getElementById(`kpi-streak-note`);
+      if (kpiStreak) kpiStreak.textContent = `${appState.streak.count} day${appState.streak.count === 1 ? `` : `s`}`;
+      if (kpiStreakNote) {
+        kpiStreakNote.textContent = appState.streak.lastDate === getTodayISO()
+          ? `Active today (${appState.streak.lastDate})`
+          : `Complete any draw, quiz, or review today`;
+      }
+
+      // Find weakest group by lowest mastery ratio, breaking ties by highest errors
+      let weakestName = `Major Arcana`;
+      let lowestScore = Infinity;
+      Object.keys(groups).forEach(k => {
+        const g = groups[k];
+        const ratio = (g.mastered / g.total) - (g.errors * 0.05);
+        if (ratio < lowestScore) {
+          lowestScore = ratio;
+          weakestName = k === `Major` ? `Major Arcana` : k;
+        }
+      });
+      const kpiWeakest = document.getElementById(`kpi-weakest`);
+      const kpiWeakestNote = document.getElementById(`kpi-weakest-note`);
+      if (kpiWeakest) kpiWeakest.textContent = weakestName;
+      if (kpiWeakestNote) {
+        const gk = weakestName === `Major Arcana` ? `Major` : weakestName;
+        kpiWeakestNote.textContent = `${groups[gk].mastered}/${groups[gk].total} mastered · ${groups[gk].errors} misses`;
+      }
+
+      const kpiAcc = document.getElementById(`kpi-accuracy`);
+      const kpiQuizNote = document.getElementById(`kpi-quiz-note`);
+      if (appState.quizStats.totalAnswered > 0) {
+        const acc = Math.round((appState.quizStats.totalCorrect / appState.quizStats.totalAnswered) * 100);
+        if (kpiAcc) kpiAcc.textContent = `${acc}%`;
+        if (kpiQuizNote) kpiQuizNote.textContent = `${appState.quizStats.totalCorrect} of ${appState.quizStats.totalAnswered} correct`;
+      } else {
+        if (kpiAcc) kpiAcc.textContent = `—`;
+        if (kpiQuizNote) kpiQuizNote.textContent = `No quiz answers logged yet`;
+      }
+
+      // Render suit progress bars
+      const suitListEl = document.getElementById(`suit-progress-list`);
+      if (suitListEl) {
+        suitListEl.innerHTML = Object.keys(groups).map(k => {
+          const g = groups[k];
+          const p = Math.round((g.mastered / g.total) * 100);
+          const label = k === `Major` ? `Major Arcana (22)` : `${k} · ${SUIT_META[k].element} (14)`;
+          return `
+            <div style="display: grid; gap: 4px;">
+              <div class="row-wrap" style="justify-content: space-between;">
+                <span class="tarot-detail-label">${label}</span>
+                <span class="coord-label">${g.mastered}/${g.total} (${p}%)</span>
+              </div>
+              <div class="progress-track"><div class="progress-fill" style="width: ${p}%;"></div></div>
+            </div>
+          `;
+        }).join(``);
+      }
+
+      renderWeakestCardsList();
+    }
+
+    function renderWeakestCardsList() {
+      const container = document.getElementById(`weakest-cards-list`);
+      if (!container) return;
+
+      const scored = ALL_CARDS.map(c => {
+        const misses = (appState.srs[c.id] && appState.srs[c.id].misses) || 0;
+        const qErr = (appState.quizStats.cardErrors && appState.quizStats.cardErrors[c.id]) || 0;
+        const st = appState.mastery[c.id] || `unseen`;
+        const statusPenalty = st === `learning` ? 2 : st === `almost` ? 1 : 0;
+        return { card: c, weight: (misses * 3) + (qErr * 2) + statusPenalty, misses, qErr, st };
+      }).filter(x => x.weight > 0).sort((a, b) => b.weight - a.weight).slice(0, 6);
+
+      if (scored.length === 0) {
+        container.innerHTML = `
+          <div class="observation-well">
+            <p style="margin: 0; color: var(--on-surface-variant);">
+              No missed cards yet. Practice in <strong>Memorize &amp; Quiz</strong> and any cards you mark "Missed it" or "Almost" will surface here for targeted review.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = scored.map(item => `
+        <div class="observation-well row-wrap" style="justify-content: space-between;">
+          <div>
+            <strong>${item.card.glyph} ${escapeHtml(item.card.title)}</strong>
+            <div class="kpi-note">Misses: ${item.misses + item.qErr} · Status: ${item.st}</div>
+          </div>
+          <button type="button" class="btn btn-sm" onclick="jumpToCardInFlashcards('${item.card.id}')">Drill Card</button>
+        </div>
+      `).join(``);
+    }
+
+    function jumpToCardInFlashcards(cardId) {
+      switchTab(`practice`);
+      switchPracticeMode(`flashcards`);
+      const filter = document.getElementById(`practice-deck-filter`);
+      if (filter) filter.value = `all`;
+      fcDeck = [...ALL_CARDS];
+      const idx = fcDeck.findIndex(c => c.id === cardId);
+      fcIndex = idx >= 0 ? idx : 0;
+      fcFlipped = false;
+      renderFlashcard();
+    }
+
+    function drawCardOfDay(forceNew) {
+      const today = getTodayISO();
+      if (!forceNew && appState.dailyDraw.date === today && appState.dailyDraw.cardId) {
+        renderCardOfDay();
+        return;
+      }
+      // Pick from cards (prefer documented cards so reflection is rich, but include all)
+      const pool = ALL_CARDS.filter(c => c.rich);
+      const picked = pool[Math.floor(Math.random() * pool.length)];
+      appState.dailyDraw.date = today;
+      appState.dailyDraw.cardId = picked.id;
+      if (forceNew) {
+        recordActivityToday();
+      }
+      persistState();
+      renderCardOfDay();
+      updateDashboardKPIs();
+    }
+
+    function renderCardOfDay() {
+      const body = document.getElementById(`cotd-body`);
+      const input = document.getElementById(`cotd-reflection-input`);
+      if (!body) return;
+
+      if (!appState.dailyDraw.cardId) {
+        drawCardOfDay(false);
+        return;
+      }
+
+      const card = getCardById(appState.dailyDraw.cardId);
+      const reflectionPrompt = card.arcana === `Major`
+        ? `Where does the archetype of ${card.title} invite reflection in your current stage of growth—without treating it as a prediction?`
+        : `How does the elemental energy of ${card.title} (${SUIT_META[card.suit].element}) show up in your day-to-day choices or relationships?`;
+
+      body.innerHTML = `
+        <div class="row-wrap" style="justify-content: space-between;">
+          <span class="badge badge-brass">${card.arcana} · ${escapeHtml(card.num)}</span>
+          <span class="coord-label">${escapeHtml(appState.dailyDraw.date || getTodayISO())}</span>
+        </div>
+        <div class="row-wrap">
+          <span class="tarot-glyph" aria-hidden="true">${card.glyph}</span>
+          <h3 class="subhead" style="margin: 0; font-size: 1.5rem;">${escapeHtml(card.title)}</h3>
+        </div>
+        <div class="tarot-detail-row">
+          <span class="tarot-detail-label">Source Keywords</span>
+          <span>${badgeForNeeds(card.keywords)}</span>
+        </div>
+        <div class="tarot-detail-row">
+          <span class="tarot-detail-label">Symbolic Meaning</span>
+          <span>${badgeForNeeds(card.upright)}</span>
+        </div>
+        <div class="hook-box">
+          <strong>Reflection Question:</strong> ${escapeHtml(reflectionPrompt)}
+        </div>
+      `;
+
+      if (input) {
+        input.value = appState.dailyDraw.reflectionNote || ``;
+      }
+    }
+
+    function saveDailyReflection(val) {
+      appState.dailyDraw.reflectionNote = val;
+      recordActivityToday();
+      persistState();
+      const msg = document.getElementById(`cotd-saved-msg`);
+      if (msg) msg.textContent = `Reflection saved locally to your notebook state.`;
+    }
+
+    function selectStudyWeek(weekNum) {
+      selectedWeek = weekNum;
+      document.querySelectorAll(`.active-week-btn`).forEach(btn => {
+        const isSel = Number(btn.dataset.week) === weekNum;
+        btn.classList.toggle(`btn-primary`, isSel);
+      });
+      renderStudyPlan();
+    }
+
+    function toggleStudyDay(dayId, checked) {
+      appState.studyPlanDone[dayId] = checked;
+      if (checked) recordActivityToday();
+      persistState();
+      renderStudyPlan();
+      updateDashboardKPIs();
+    }
+
+    function renderStudyPlan() {
+      const container = document.getElementById(`study-plan-container`);
+      const badge = document.getElementById(`plan-progress-badge`);
+      if (!container) return;
+
+      let totalDone = 0;
+      STUDY_PLAN.forEach(w => w.days.forEach(d => { if (appState.studyPlanDone[d.id]) totalDone += 1; }));
+      if (badge) badge.textContent = `${totalDone} / 28 days`;
+
+      const weekObj = STUDY_PLAN.find(w => w.week === selectedWeek) || STUDY_PLAN[0];
+      container.innerHTML = `
+        <h3 class="subhead" style="color: var(--primary);">${escapeHtml(weekObj.title)}</h3>
+        <div class="observation-well">
+          ${weekObj.days.map(d => {
+            const checked = Boolean(appState.studyPlanDone[d.id]);
+            return `
+              <label class="day-row" style="cursor: pointer;">
+                <input type="checkbox" class="day-check" ${checked ? `checked` : ``} onchange="toggleStudyDay('${d.id}', this.checked)">
+                <span style="${checked ? `text-decoration: line-through; color: var(--on-surface-variant);` : ``}">${escapeHtml(d.label)}</span>
+              </label>
+            `;
+          }).join(``)}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 5. CARD RENDERER (MAJOR & MINOR ARCANA + CUSTOM MNEMONICS)
+    // =========================================================================
+    function buildCardHtml(card) {
+      const mastery = appState.mastery[card.id] || `unseen`;
+      const customMnemonic = appState.mnemonics[card.id] || ``;
+      const masteryBadgeClass = mastery === `mastered` ? `badge-positive`
+        : mastery === `almost` ? `badge-warning`
+        : mastery === `learning` ? `badge-needs`
+        : `badge-sky`;
+
+      return `
+        <article class="tarot-card-item">
+          <div class="tarot-card-header">
+            <div class="row-wrap">
+              <span class="tarot-glyph" aria-hidden="true">${card.glyph}</span>
+              <div>
+                <span class="coord-label">${escapeHtml(card.arcana)} · ${escapeHtml(card.num)}</span>
+                <h3 class="tarot-card-title">${escapeHtml(card.title)}</h3>
+              </div>
+            </div>
+            <span class="badge ${masteryBadgeClass}">${mastery}</span>
+          </div>
+
+          <div class="tarot-detail-row">
+            <span class="tarot-detail-label">Keywords</span>
+            <span>${badgeForNeeds(card.keywords)}</span>
+          </div>
+
+          <div class="tarot-detail-row">
+            <span class="tarot-detail-label">Upright / Traditional Symbolism</span>
+            <span>${badgeForNeeds(card.upright)}</span>
+          </div>
+
+          <div class="tarot-detail-row">
+            <span class="tarot-detail-label">Reversed / Ill-Defined Themes</span>
+            <span>${badgeForNeeds(card.reversed)}</span>
+          </div>
+
+          <div class="tarot-detail-row">
+            <span class="tarot-detail-label">Key Symbols &amp; Correspondences</span>
+            <span>${badgeForNeeds(card.symbols)}</span>
+          </div>
+
+          <div class="hook-box">
+            <strong>Memory Hook:</strong> ${badgeForNeeds(card.hook)}
+          </div>
+
+          ${card.disagreement ? `<div class="disagree-box"><strong>Tradition Note:</strong> ${escapeHtml(card.disagreement)}</div>` : ``}
+
+          <div class="field-group">
+            <label class="field-label" for="mnem-${card.id}">Your Own Mnemonic</label>
+            <input type="text" id="mnem-${card.id}" class="input-box" value="${escapeHtml(customMnemonic)}" placeholder="Add a personal memory cue for ${escapeHtml(card.title)}…" oninput="saveCardMnemonic('${card.id}', this.value)">
+          </div>
+
+          <div class="row-wrap" style="justify-content: space-between; padding-top: var(--space-xs);">
+            <button type="button" class="btn btn-sm btn-positive" onclick="setCardMastery('${card.id}', 'mastered')">Mastered</button>
+            <button type="button" class="btn btn-sm btn-warning" onclick="setCardMastery('${card.id}', 'almost')">Almost</button>
+            <button type="button" class="btn btn-sm" onclick="jumpToCardInFlashcards('${card.id}')">Flashcard</button>
+          </div>
+        </article>
+      `;
+    }
+
+    function saveCardMnemonic(cardId, value) {
+      appState.mnemonics[cardId] = value;
+      persistState();
+    }
+
+    function setCardMastery(cardId, status) {
+      appState.mastery[cardId] = status;
+      recordActivityToday();
+      persistState();
+      updateDashboardKPIs();
+      if (currentTab === `major`) renderMajorGrid();
+      if (currentTab === `minor`) renderMinorGrid();
+    }
+
+    function renderMajorGrid() {
+      const grid = document.getElementById(`major-grid`);
+      if (!grid) return;
+      const searchEl = document.getElementById(`major-search`);
+      const stageEl = document.getElementById(`major-stage-filter`);
+      const q = (searchEl ? searchEl.value : ``).trim().toLowerCase();
+      const stage = stageEl ? stageEl.value : `all`;
+
+      const filtered = ALL_CARDS.filter(c => {
+        if (c.arcana !== `Major`) return false;
+        if (stage === `stage1` || stage === `stage2` || stage === `stage3`) {
+          if (c.stage !== stage) return false;
+        } else if (stage === `disagree`) {
+          if (!c.disagreement) return false;
+        }
+        if (q) {
+          const hay = `${c.title} ${c.keywords} ${c.upright} ${c.symbols}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="panel">No Major Arcana cards match your filter.</div>`;
+        return;
+      }
+      grid.innerHTML = filtered.map(buildCardHtml).join(``);
+    }
+
+    function renderSuitOverviews() {
+      const el = document.getElementById(`suit-overview-grid`);
+      if (!el) return;
+      el.innerHTML = SUIT_LIST.map(s => {
+        const m = SUIT_META[s];
+        return `
+          <article class="tarot-card-item">
+            <div class="tarot-card-header">
+              <div class="row-wrap">
+                <span class="tarot-glyph" aria-hidden="true">${m.glyph}</span>
+                <div>
+                  <span class="coord-label">${escapeHtml(m.element)} · ${escapeHtml(m.polarity)}</span>
+                  <h3 class="tarot-card-title">${escapeHtml(m.name)}</h3>
+                </div>
+              </div>
+              <span class="badge badge-sky">14 cards</span>
+            </div>
+            <div class="tarot-detail-row">
+              <span class="tarot-detail-label">Alternate Names</span>
+              <span>${escapeHtml(m.altNames)}</span>
+            </div>
+            <div class="tarot-detail-row">
+              <span class="tarot-detail-label">Life Area</span>
+              <span>${escapeHtml(m.lifeArea)}</span>
+            </div>
+            <div class="tarot-detail-row">
+              <span class="tarot-detail-label">Tone &amp; Qabalistic World</span>
+              <span>${escapeHtml(m.tone)} · ${escapeHtml(m.kabbalah)}</span>
+            </div>
+            <div class="disagree-box"><strong>Element Note:</strong> ${escapeHtml(m.disagreement)}</div>
+          </article>
+        `;
+      }).join(``);
+    }
+
+    function renderMinorGrid() {
+      const grid = document.getElementById(`minor-grid`);
+      if (!grid) return;
+      const suitVal = (document.getElementById(`minor-suit-filter`) || {}).value || `all`;
+      const rankVal = (document.getElementById(`minor-rank-filter`) || {}).value || `all`;
+      const q = ((document.getElementById(`minor-search`) || {}).value || ``).trim().toLowerCase();
+
+      const filtered = ALL_CARDS.filter(c => {
+        if (c.arcana !== `Minor`) return false;
+        if (suitVal !== `all` && c.suit !== suitVal) return false;
+        const isCourt = [`Page`, `Knight`, `Queen`, `King`].includes(c.rank);
+        if (rankVal === `pips` && isCourt) return false;
+        if (rankVal === `court` && !isCourt) return false;
+        if (rankVal === `rich` && !c.rich) return false;
+        if (q) {
+          const hay = `${c.title} ${c.keywords} ${c.upright} ${c.symbols}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="panel">No Minor Arcana cards match your filter.</div>`;
+        return;
+      }
+      grid.innerHTML = filtered.map(buildCardHtml).join(``);
+    }
+
+    // =========================================================================
+    // 6. PATTERNS TAB
+    // =========================================================================
+    function renderPatternsTab() {
+      const numBody = document.getElementById(`numerology-table-body`);
+      if (numBody) {
+        numBody.innerHTML = SEPHIROTH_NUMS.map(s => {
+          const w = PIP_DATA.Wands[s.num];
+          const c = PIP_DATA.Cups[s.num];
+          const sw = PIP_DATA.Swords[s.num];
+          const p = PIP_DATA.Pentacles[s.num];
+          return `
+            <tr>
+              <td><strong>${s.num} · ${escapeHtml(s.rank)}</strong><br><span class="coord-label">${escapeHtml(s.sephirah)}</span></td>
+              <td>${s.hasProse ? escapeHtml(s.theme) : `<span class="badge badge-needs">needs source</span><br><span class="kpi-note">${escapeHtml(s.sephirah)}</span>`}</td>
+              <td><strong>${escapeHtml(w.title)}</strong><br><span class="kpi-note">${badgeForNeeds(w.kw)}</span></td>
+              <td><strong>${escapeHtml(c.title)}</strong><br><span class="kpi-note">${badgeForNeeds(c.kw)}</span></td>
+              <td><strong>${escapeHtml(sw.title)}</strong><br><span class="kpi-note">${badgeForNeeds(sw.kw)}</span></td>
+              <td><strong>${escapeHtml(p.title)}</strong><br><span class="kpi-note">${badgeForNeeds(p.kw)}</span></td>
+            </tr>
+          `;
+        }).join(``);
+      }
+
+      const courtBody = document.getElementById(`court-patterns-body`);
+      if (courtBody) {
+        courtBody.innerHTML = `
+          <p style="margin: 0; color: var(--on-surface-variant);">
+            Each suit contains four court cards (<em>les honneurs</em>). In Golden Dawn and Thoth systems, each court card pairs two elements (e.g., Knight of Cups = Air in Water; Page of Swords = Earth in Air). Because notebook sources only give full character prose for four specific court cards, generalized rank personalities where omitted are marked <strong>needs source</strong>.
+          </p>
+          <div class="observation-well stack-md">
+            <div><strong>Page (Valet / Knave / Princess):</strong> Golden Dawn maps Page to Earth; Page of Swords shows curious, knowledge-seeking beginnings. Full Page generalization across all 4 suits: <span class="badge badge-needs">needs source</span></div>
+            <div><strong>Knight (Chevalier / Prince):</strong> Golden Dawn/Thoth swap Knight &amp; King order and rename Knight → Prince. Knight of Cups = imaginative Air in Water; Knight of Pentacles = deliberate stationary Air in Earth. Full Knight generalization: <span class="badge badge-needs">needs source</span></div>
+            <div><strong>Queen (Dame):</strong> Consistent across Marseille, RWS, and Thoth; linked to classical/mythic queens in Sola Busca (e.g., Palas/Athena). Individual RWS Queen prose: <span class="badge badge-needs">needs source</span></div>
+            <div><strong>King (Roi / Thoth Knight):</strong> King of Wands = Fire in Fire, visionary leadership &amp; charisma. Full King generalization across all 4 suits: <span class="badge badge-needs">needs source</span></div>
+          </div>
+        `;
+      }
+
+      const journeyBody = document.getElementById(`fools-journey-body`);
+      if (journeyBody) {
+        journeyBody.innerHTML = `
+          <p style="margin: 0; color: var(--on-surface-variant);">
+            While Jung did not create a canonical Tarot doctrine, analytical psychology reads the 0–XXI sequence as a modern symbolic narrative of individuation in three movements:
+          </p>
+          <div class="observation-well stack-md">
+            <div>
+              <span class="badge badge-brass">Stage 1 · Cards 0–VII</span>
+              <h3 class="subhead" style="margin-top: 4px;">Ego Development &amp; Socialization</h3>
+              <p style="margin: 0; color: var(--on-surface-variant);">From the Fool's unformed potential (0), the ego meets Magician (agency), High Priestess (unconscious), Empress/Emperor (maternal/paternal), Hierophant (tradition), and Lovers (choice), culminating in The Chariot (VII) establishing a functional persona.</p>
+            </div>
+            <div>
+              <span class="badge badge-sky">Stage 2 · Cards VIII–XIV</span>
+              <h3 class="subhead" style="margin-top: 4px;">Introspection &amp; Confrontation with Crisis</h3>
+              <p style="margin: 0; color: var(--on-surface-variant);">Turning inward: Strength (instinct), Hermit (solitude), Wheel of Fortune (limits of ego control), Justice (accountability), Hanged Man (surrender), Death (dissolution), and Temperance (alchemical integration).</p>
+            </div>
+            <div>
+              <span class="badge badge-positive">Stage 3 · Cards XV–XXI</span>
+              <h3 class="subhead" style="margin-top: 4px;">Transpersonal Transformation &amp; the Self</h3>
+              <p style="margin: 0; color: var(--on-surface-variant);">Direct confrontation with the Shadow (Devil XV) and shattering of false defenses (Tower XVI), followed by Star (hope), Moon (deep unconscious), Sun (clarity), Judgement (rebirth), and The World (XXI)—wholeness and integration of the Self.</p>
+            </div>
+          </div>
+        `;
+      }
+
+      const disBody = document.getElementById(`disagreements-table-body`);
+      if (disBody) {
+        disBody.innerHTML = DISAGREEMENTS.map(d => `
+          <tr>
+            <td><strong>${escapeHtml(d.topic)}</strong></td>
+            <td>${escapeHtml(d.a)}</td>
+            <td>${escapeHtml(d.b)}</td>
+          </tr>
+        `).join(``);
+      }
+    }
+
+    // =========================================================================
+    // 7. PRACTICE MODES: FLASHCARDS, SRS, QUIZZES, MATCHING GAME
+    // =========================================================================
+    function getFilteredPracticePool() {
+      const filter = (document.getElementById(`practice-deck-filter`) || {}).value || `all`;
+      if (filter === `all`) return [...ALL_CARDS];
+      if (filter === `major`) return ALL_CARDS.filter(c => c.arcana === `Major`);
+      if (filter === `minor`) return ALL_CARDS.filter(c => c.arcana === `Minor`);
+      if (filter === `documented`) return ALL_CARDS.filter(c => c.rich);
+      return ALL_CARDS.filter(c => c.suit === filter);
+    }
+
+    function switchPracticeMode(mode) {
+      currentPracticeMode = mode;
+      document.querySelectorAll(`[data-mode]`).forEach(btn => {
+        btn.classList.toggle(`btn-primary`, btn.dataset.mode === mode);
+      });
+      [`flashcards`, `srs`, `quiz`, `match`].forEach(m => {
+        const el = document.getElementById(`mode-${m}`);
+        if (el) el.classList.toggle(`hidden`, m !== mode);
+      });
+      const dirWrap = document.getElementById(`flashcard-dir-wrap`);
+      if (dirWrap) dirWrap.classList.toggle(`hidden`, mode !== `flashcards`);
+
+      if (mode === `flashcards`) renderFlashcard();
+      if (mode === `srs`) pickNextSrsCard();
+      if (mode === `quiz`) loadNextQuizQuestion();
+      if (mode === `match`) startMatchRound();
+    }
+
+    function onPracticeFilterChange() {
+      fcDeck = getFilteredPracticePool();
+      fcIndex = 0;
+      fcFlipped = false;
+      if (currentPracticeMode === `flashcards`) renderFlashcard();
+      if (currentPracticeMode === `srs`) pickNextSrsCard();
+      if (currentPracticeMode === `quiz`) loadNextQuizQuestion();
+      if (currentPracticeMode === `match`) startMatchRound();
+    }
+
+    // --- Flashcards ---
+    function renderFlashcard() {
+      const stage = document.getElementById(`flashcard-stage`);
+      const counter = document.getElementById(`fc-counter`);
+      if (!stage) return;
+      if (fcDeck.length === 0) fcDeck = getFilteredPracticePool();
+      if (fcIndex >= fcDeck.length) fcIndex = 0;
+
+      const card = fcDeck[fcIndex];
+      const dir = (document.getElementById(`flashcard-direction`) || {}).value || `name-to-meaning`;
+      const mnemonic = appState.mnemonics[card.id];
+      if (counter) counter.textContent = `Card ${fcIndex + 1} of ${fcDeck.length} · Click card to flip`;
+
+      const showNameFront = dir === `name-to-meaning`;
+
+      if (!fcFlipped) {
+        if (showNameFront) {
+          stage.innerHTML = `
+            <span class="badge badge-brass">${escapeHtml(card.arcana)} · ${escapeHtml(card.num)}</span>
+            <div style="font-size: 3rem;" aria-hidden="true">${card.glyph}</div>
+            <h3 class="title" style="font-size: 2.2rem;">${escapeHtml(card.title)}</h3>
+            <p class="coord-label">Click or press Space to reveal symbolism &amp; hooks</p>
+          `;
+        } else {
+          stage.innerHTML = `
+            <span class="badge badge-sky">Guess the Card</span>
+            <div style="max-width: 58ch;">
+              <p><strong>Keywords:</strong> ${badgeForNeeds(card.keywords)}</p>
+              <p style="color: var(--on-surface-variant);"><strong>Symbolism:</strong> ${badgeForNeeds(card.upright)}</p>
+              <p class="kpi-note"><strong>Clues:</strong> ${badgeForNeeds(card.symbols)}</p>
+            </div>
+            <p class="coord-label">Click or press Space to reveal card name</p>
+          `;
+        }
+      } else {
+        if (showNameFront) {
+          stage.innerHTML = `
+            <span class="badge badge-sky">${escapeHtml(card.title)}</span>
+            <div style="max-width: 60ch; text-align: left;" class="stack-md">
+              <div><strong>Keywords:</strong> ${badgeForNeeds(card.keywords)}</div>
+              <div><strong>Upright Symbolism:</strong> ${badgeForNeeds(card.upright)}</div>
+              <div><strong>Reversed / Ill-Defined:</strong> ${badgeForNeeds(card.reversed)}</div>
+              <div><strong>Symbols:</strong> ${badgeForNeeds(card.symbols)}</div>
+              <div class="hook-box"><strong>Memory Hook:</strong> ${badgeForNeeds(card.hook)}</div>
+              ${mnemonic ? `<div class="observation-well"><strong>Your Mnemonic:</strong> ${escapeHtml(mnemonic)}</div>` : ``}
+            </div>
+          `;
+        } else {
+          stage.innerHTML = `
+            <span class="badge badge-brass">${escapeHtml(card.arcana)} · ${escapeHtml(card.num)}</span>
+            <div style="font-size: 2.5rem;" aria-hidden="true">${card.glyph}</div>
+            <h3 class="title" style="font-size: 2rem;">${escapeHtml(card.title)}</h3>
+            <div class="hook-box" style="max-width: 56ch;"><strong>Memory Hook:</strong> ${badgeForNeeds(card.hook)}</div>
+            ${mnemonic ? `<div class="observation-well"><strong>Your Mnemonic:</strong> ${escapeHtml(mnemonic)}</div>` : ``}
+          `;
+        }
+      }
+    }
+
+    function flipFlashcard() {
+      fcFlipped = !fcFlipped;
+      renderFlashcard();
+    }
+
+    function nextFlashcard() {
+      fcIndex = (fcIndex + 1) % fcDeck.length;
+      fcFlipped = false;
+      renderFlashcard();
+    }
+
+    function prevFlashcard() {
+      fcIndex = (fcIndex - 1 + fcDeck.length) % fcDeck.length;
+      fcFlipped = false;
+      renderFlashcard();
+    }
+
+    function shuffleFlashcards() {
+      for (let i = fcDeck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = fcDeck[i];
+        fcDeck[i] = fcDeck[j];
+        fcDeck[j] = tmp;
+      }
+      fcIndex = 0;
+      fcFlipped = false;
+      renderFlashcard();
+    }
+
+    function rateCurrentCard(status) {
+      if (!fcDeck[fcIndex]) return;
+      appState.mastery[fcDeck[fcIndex].id] = status;
+      recordActivityToday();
+      persistState();
+      updateDashboardKPIs();
+      nextFlashcard();
+    }
+
+    // --- Spaced Repetition (SRS) ---
+    function pickNextSrsCard() {
+      const pool = getFilteredPracticePool();
+      appState.stepCounter += 1;
+      // Sort by dueStep ascending, prioritizing missed/due cards
+      const sorted = [...pool].sort((a, b) => {
+        const sa = appState.srs[a.id] || { reps: 0, misses: 0, dueStep: 0 };
+        const sb = appState.srs[b.id] || { reps: 0, misses: 0, dueStep: 0 };
+        if (sa.dueStep !== sb.dueStep) return sa.dueStep - sb.dueStep;
+        return sb.misses - sa.misses;
+      });
+      srsCurrentId = sorted[0].id;
+      srsFlipped = false;
+      renderSrsCard();
+    }
+
+    function renderSrsCard() {
+      const stage = document.getElementById(`srs-stage`);
+      const statusEl = document.getElementById(`srs-queue-status`);
+      if (!stage || !srsCurrentId) return;
+      const card = getCardById(srsCurrentId);
+      const rec = appState.srs[card.id] || { reps: 0, misses: 0, dueStep: 0 };
+      if (statusEl) {
+        statusEl.textContent = `${card.title} · Reviewed ${rec.reps}× · Misses: ${rec.misses}`;
+      }
+
+      if (!srsFlipped) {
+        stage.innerHTML = `
+          <span class="badge badge-brass">${escapeHtml(card.arcana)} · ${escapeHtml(card.num)}</span>
+          <div style="font-size: 3rem;" aria-hidden="true">${card.glyph}</div>
+          <h3 class="title" style="font-size: 2.2rem;">${escapeHtml(card.title)}</h3>
+          <p class="coord-label">Recall the keywords &amp; symbolism, then click to reveal</p>
+        `;
+      } else {
+        stage.innerHTML = `
+          <span class="badge badge-sky">${escapeHtml(card.title)}</span>
+          <div style="max-width: 60ch; text-align: left;" class="stack-md">
+            <div><strong>Keywords:</strong> ${badgeForNeeds(card.keywords)}</div>
+            <div><strong>Upright Symbolism:</strong> ${badgeForNeeds(card.upright)}</div>
+            <div><strong>Reversed / Ill-Defined:</strong> ${badgeForNeeds(card.reversed)}</div>
+            <div class="hook-box"><strong>Memory Hook:</strong> ${badgeForNeeds(card.hook)}</div>
+          </div>
+          <p class="coord-label">Rate below: "Missed it" brings this card back in 2 turns</p>
+        `;
+      }
+    }
+
+    function flipSrsCard() {
+      srsFlipped = !srsFlipped;
+      renderSrsCard();
+    }
+
+    function submitSrsRating(rating) {
+      if (!srsCurrentId) return;
+      const rec = appState.srs[srsCurrentId] || { reps: 0, misses: 0, dueStep: 0 };
+      rec.reps += 1;
+
+      if (rating === `got`) {
+        rec.dueStep = appState.stepCounter + (rec.reps * 5) + 4;
+        appState.mastery[srsCurrentId] = `mastered`;
+      } else if (rating === `almost`) {
+        rec.dueStep = appState.stepCounter + 3;
+        appState.mastery[srsCurrentId] = `almost`;
+      } else {
+        rec.misses += 1;
+        rec.dueStep = appState.stepCounter + 2;
+        appState.mastery[srsCurrentId] = `learning`;
+      }
+
+      appState.srs[srsCurrentId] = rec;
+      recordActivityToday();
+      persistState();
+      updateDashboardKPIs();
+      pickNextSrsCard();
+    }
+
+    // --- Quizzes (Multiple Choice & Type-the-Keywords) ---
+    function setQuizType(t) {
+      quizType = t;
+      const mcBtn = document.getElementById(`quiz-type-mc`);
+      const tyBtn = document.getElementById(`quiz-type-type`);
+      if (mcBtn) mcBtn.classList.toggle(`btn-primary`, t === `mc`);
+      if (tyBtn) tyBtn.classList.toggle(`btn-primary`, t === `type`);
+      loadNextQuizQuestion();
+    }
+
+    function loadNextQuizQuestion() {
+      const pool = getFilteredPracticePool().filter(c => c.keywords !== NEEDS);
+      const stage = document.getElementById(`quiz-stage`);
+      if (!stage) return;
+      if (pool.length < 4) {
+        stage.innerHTML = `<p>Select a broader deck filter (at least 4 source-documented cards needed for a quiz).</p>`;
+        return;
+      }
+
+      const target = pool[Math.floor(Math.random() * pool.length)];
+      quizSession.currentCard = target;
+      quizSession.answeredCurrent = false;
+
+      if (quizType === `mc`) {
+        const distractors = pool.filter(c => c.id !== target.id)
+          .sort(() => Math.random() - 0.5)
+          .slice(0, 3);
+        const options = [target, ...distractors].sort(() => Math.random() - 0.5);
+        quizSession.options = options;
+
+        stage.innerHTML = `
+          <span class="coord-label">Multiple Choice · Identify the Source Keywords</span>
+          <div class="row-wrap">
+            <span style="font-size: 2rem;" aria-hidden="true">${target.glyph}</span>
+            <h3 class="subhead" style="margin: 0; font-size: 1.45rem;">${escapeHtml(target.title)}</h3>
+          </div>
+          <div class="stack-md" id="mc-options-wrap">
+            ${options.map(opt => `
+              <button type="button" class="btn" style="justify-content: flex-start; text-align: left; height: auto; padding: var(--space-md);" onclick="answerMcOption('${opt.id}', this)">
+                ${escapeHtml(opt.keywords)}
+              </button>
+            `).join(``)}
+          </div>
+          <div id="quiz-feedback"></div>
+        `;
+      } else {
+        stage.innerHTML = `
+          <span class="coord-label">Type-the-Keywords Recall</span>
+          <div class="row-wrap">
+            <span style="font-size: 2rem;" aria-hidden="true">${target.glyph}</span>
+            <h3 class="subhead" style="margin: 0; font-size: 1.45rem;">${escapeHtml(target.title)}</h3>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="type-quiz-input">Type at least one source keyword or core concept</label>
+            <input type="text" id="type-quiz-input" class="input-box" placeholder="e.g. potential, innocence, balance…" onkeydown="if(event.key==='Enter'){event.preventDefault();checkTypeQuiz();}">
+          </div>
+          <div class="row-wrap">
+            <button type="button" class="btn btn-primary" onclick="checkTypeQuiz()">Check Answer</button>
+            <button type="button" class="btn" onclick="loadNextQuizQuestion()">Skip Card</button>
+          </div>
+          <div id="quiz-feedback"></div>
+        `;
+      }
+    }
+
+    function answerMcOption(chosenId, btnEl) {
+      if (quizSession.answeredCurrent) return;
+      quizSession.answeredCurrent = true;
+      const target = quizSession.currentCard;
+      const correct = chosenId === target.id;
+
+      quizSession.answered += 1;
+      appState.quizStats.totalAnswered += 1;
+      if (correct) {
+        quizSession.correct += 1;
+        appState.quizStats.totalCorrect += 1;
+        if (btnEl) btnEl.classList.add(`btn-positive`);
+      } else {
+        if (btnEl) btnEl.classList.add(`btn-error`);
+        appState.quizStats.cardErrors[target.id] = (appState.quizStats.cardErrors[target.id] || 0) + 1;
+        appState.mastery[target.id] = `learning`;
+      }
+
+      recordActivityToday();
+      persistState();
+      updateDashboardKPIs();
+      updateQuizScoreBadge();
+
+      const fb = document.getElementById(`quiz-feedback`);
+      if (fb) {
+        fb.innerHTML = `
+          <div class="${correct ? `hook-box` : `disagree-box`}" style="margin-top: var(--space-sm);">
+            <strong>${correct ? `Correct!` : `Review Needed:`}</strong> ${escapeHtml(target.title)} — ${escapeHtml(target.keywords)}.
+          </div>
+          <button type="button" class="btn btn-primary" style="margin-top: var(--space-sm);" onclick="loadNextQuizQuestion()">Next Question</button>
+        `;
+      }
+    }
+
+    function checkTypeQuiz() {
+      if (quizSession.answeredCurrent) return;
+      const input = document.getElementById(`type-quiz-input`);
+      const fb = document.getElementById(`quiz-feedback`);
+      if (!input || !fb) return;
+
+      const ans = input.value.trim().toLowerCase();
+      if (ans.length < 3) {
+        fb.innerHTML = `<span class="badge badge-warning">Please type at least 3 characters before checking.</span>`;
+        return;
+      }
+
+      quizSession.answeredCurrent = true;
+      const target = quizSession.currentCard;
+      const sourceWords = `${target.keywords} ${target.upright}`
+        .toLowerCase()
+        .replace(/[^a-z\s]/g, ` `)
+        .split(/\s+/)
+        .filter(w => w.length >= 4);
+      const userWords = ans.replace(/[^a-z\s]/g, ` `).split(/\s+/).filter(w => w.length >= 3);
+      const matched = userWords.some(uw => sourceWords.some(sw => sw.includes(uw) || uw.includes(sw)));
+
+      quizSession.answered += 1;
+      appState.quizStats.totalAnswered += 1;
+      if (matched) {
+        quizSession.correct += 1;
+        appState.quizStats.totalCorrect += 1;
+      } else {
+        appState.quizStats.cardErrors[target.id] = (appState.quizStats.cardErrors[target.id] || 0) + 1;
+        appState.mastery[target.id] = `learning`;
+      }
+
+      recordActivityToday();
+      persistState();
+      updateDashboardKPIs();
+      updateQuizScoreBadge();
+
+      fb.innerHTML = `
+        <div class="${matched ? `hook-box` : `disagree-box`}" style="margin-top: var(--space-sm);">
+          <strong>${matched ? `Matched!` : `Missed:`}</strong> Source keywords for ${escapeHtml(target.title)}: <em>${escapeHtml(target.keywords)}</em>
+        </div>
+        <button type="button" class="btn btn-primary" style="margin-top: var(--space-sm);" onclick="loadNextQuizQuestion()">Next Question</button>
+      `;
+    }
+
+    function updateQuizScoreBadge() {
+      const el = document.getElementById(`quiz-session-score`);
+      if (el) el.textContent = `Session: ${quizSession.correct} / ${quizSession.answered}`;
+    }
+
+    // --- Matching Game ---
+    function startMatchRound() {
+      const pool = getFilteredPracticePool().filter(c => c.keywords !== NEEDS);
+      const board = document.getElementById(`match-board`);
+      const status = document.getElementById(`match-status`);
+      if (!board) return;
+      if (pool.length < 6) {
+        board.innerHTML = `<p>Select a broader filter with at least 6 source-documented cards.</p>`;
+        return;
+      }
+
+      const chosen = [...pool].sort(() => Math.random() - 0.5).slice(0, 6);
+      const tiles = [];
+      chosen.forEach(c => {
+        tiles.push({ pairId: c.id, kind: `name`, text: `${c.glyph} ${c.title}`, matched: false });
+        tiles.push({ pairId: c.id, kind: `kw`, text: c.keywords, matched: false });
+      });
+      tiles.sort(() => Math.random() - 0.5);
+
+      matchRound = { tiles, selectedIdx: null, matchedPairs: 0, lock: false };
+      if (status) status.textContent = `0 / 6 pairs matched — select a card name and its matching keywords.`;
+      renderMatchBoard();
+    }
+
+    function renderMatchBoard() {
+      const board = document.getElementById(`match-board`);
+      if (!board) return;
+      board.innerHTML = matchRound.tiles.map((t, idx) => {
+        const cls = t.matched ? `match-tile matched`
+          : matchRound.selectedIdx === idx ? `match-tile selected`
+          : `match-tile`;
+        return `
+          <button type="button" class="${cls}" ${t.matched ? `disabled` : ``} onclick="clickMatchTile(${idx})">
+            <div class="coord-label">${t.kind === `name` ? `Card` : `Keywords`}</div>
+            <div>${escapeHtml(t.text)}</div>
+          </button>
+        `;
+      }).join(``);
+    }
+
+    function clickMatchTile(idx) {
+      if (matchRound.lock) return;
+      const tile = matchRound.tiles[idx];
+      if (!tile || tile.matched) return;
+
+      if (matchRound.selectedIdx === null) {
+        matchRound.selectedIdx = idx;
+        renderMatchBoard();
+        return;
+      }
+
+      if (matchRound.selectedIdx === idx) {
+        matchRound.selectedIdx = null;
+        renderMatchBoard();
+        return;
+      }
+
+      const first = matchRound.tiles[matchRound.selectedIdx];
+      const status = document.getElementById(`match-status`);
+
+      if (first.pairId === tile.pairId && first.kind !== tile.kind) {
+        first.matched = true;
+        tile.matched = true;
+        matchRound.selectedIdx = null;
+        matchRound.matchedPairs += 1;
+        recordActivityToday();
+        persistState();
+        updateDashboardKPIs();
+        if (status) {
+          status.textContent = matchRound.matchedPairs === 6
+            ? `All 6 pairs matched! Click "New Round" to play again.`
+            : `${matchRound.matchedPairs} / 6 pairs matched.`;
+        }
+        renderMatchBoard();
+      } else {
+        matchRound.lock = true;
+        const prevIdx = matchRound.selectedIdx;
+        renderMatchBoard();
+        const btns = document.querySelectorAll(`#match-board .match-tile`);
+        if (btns[prevIdx]) btns[prevIdx].classList.add(`wrong`);
+        if (btns[idx]) btns[idx].classList.add(`wrong`);
+        if (status) status.textContent = `Not a pair — try matching a Card Name with its Keywords.`;
+        setTimeout(() => {
+          matchRound.selectedIdx = null;
+          matchRound.lock = false;
+          renderMatchBoard();
+        }, 550);
+      }
+    }
+
+    // =========================================================================
+    // 8. EXPORT & INLINE TWO-STEP RESET
+    // =========================================================================
+    function exportStudyData() {
+      const lines = [
+        `Arcana Observatory — Tarot Study Export (${getTodayISO()})`,
+        `Mastered cards: ${Object.values(appState.mastery).filter(v => v === `mastered`).length} / 78`,
+        `Streak: ${appState.streak.count} days`,
+        ``,
+        `--- Daily Reflection ---`,
+        `Card: ${appState.dailyDraw.cardId || `None`} (${appState.dailyDraw.date || `-`})`,
+        `Note: ${appState.dailyDraw.reflectionNote || `(empty)`}`,
+        ``,
+        `--- Custom Mnemonics ---`
+      ];
+      Object.keys(appState.mnemonics).forEach(id => {
+        if (appState.mnemonics[id]) {
+          lines.push(`${getCardById(id).title}: ${appState.mnemonics[id]}`);
+        }
+      });
+      const content = lines.join(`\n`);
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: `tarot-study-notes.txt`
+        });
+      }
+    }
+
+    function handleResetProgress(btn) {
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Click again to confirm reset`;
+        setTimeout(() => {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.textContent = `Reset Progress`;
+          }
+        }, 4000);
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.textContent = `Reset Progress`;
+      appState = {
+        mastery: {},
+        srs: {},
+        mnemonics: {},
+        quizStats: { totalAnswered: 0, totalCorrect: 0, cardErrors: {} },
+        studyPlanDone: {},
+        dailyDraw: { date: ``, cardId: ``, reflectionNote: `` },
+        streak: { count: 0, lastDate: `` },
+        stepCounter: 0
+      };
+      persistState();
+      drawCardOfDay(true);
+      renderStudyPlan();
+      updateDashboardKPIs();
+      if (currentTab === `major`) renderMajorGrid();
+      if (currentTab === `minor`) renderMinorGrid();
+    }
+
+    // =========================================================================
+    // 9. INITIALIZATION
+    // =========================================================================
+    async function initApp() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            appState = {
+              ...appState,
+              ...saved,
+              quizStats: { totalAnswered: 0, totalCorrect: 0, cardErrors: {}, ...(saved.quizStats || {}) },
+              dailyDraw: { date: ``, cardId: ``, reflectionNote: ``, ...(saved.dailyDraw || {}) },
+              streak: { count: 0, lastDate: ``, ...(saved.streak || {}) }
+            };
+          }
+        } catch (e) {
+          // Proceed with fresh state
+        }
+      }
+
+      renderSuitOverviews();
+      drawCardOfDay(false);
+      selectStudyWeek(1);
+      updateDashboardKPIs();
+      renderPatternsTab();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
